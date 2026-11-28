@@ -176,8 +176,8 @@ any check fails, so a broken zip cannot be published by accident.
 - **Read-only.** This is a viewer, not an editor. Task checkboxes change visually only and are never
   written back to disk.
 - **No maths rendering.** KaTeX is not bundled; formulas are shown as plain text.
-- **`http(s)` documents cannot reuse your cookies** for `file://` paths — obviously — and a page that
-  returns real HTML is never taken over, by design.
+- **Documents are read as plain text only.** Nothing inside a Markdown file is executed, and no
+  cookies or credentials are attached to the request beyond what the browser would send for that URL.
 - **Folder tree has no absolute paths.** The File System Access API does not expose them, so files
   opened from the tree are served through an extension page instead of a `file://` URL.
 - **`mermaid.min.js` is ~3.3 MB**, the only heavy dependency. Remove that one line from
