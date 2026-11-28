@@ -1,0 +1,65 @@
+{
+  "results": {
+    "options": {
+      "enHits": [],
+      "zhRestored": true,
+      "langEn": "en",
+      "langZh": "zh-CN",
+      "sample": "MDV Fully local Reader settings Change once, applies to every open document instantly. Settings stay on this device — no account, no uploads. Export Import Rese",
+      "title": "Settings · Local Markdown Reader"
+    },
+    "popup": {
+      "enHits": [],
+      "zhRestored": true,
+      "langEn": "en",
+      "langZh": "zh-CN",
+      "sample": "Appearance Full settings page Theme Auto Light Dark Accent color Moss Ink Rose Amber Graphite Font System default Serif (Songti / Noto Serif) Sans-serif (PingFa",
+      "title": "MDV Settings"
+    },
+    "sidepanel": {
+      "enHits": [],
+      "zhRestored": true,
+      "langEn": "en",
+      "langZh": "zh-CN",
+      "sample": "MDV LOCAL READER Files Outline Search Choose folder Start with a local folder Pick a document folder to browse its Markdown and txt files here. Files are read l",
+      "title": "Reader side panel"
+    },
+    "popupAllTabs": {
+      "tabs": {
+        "appearance": {
+          "title": "Appearance",
+          "hits": []
+        },
+        "reading": {
+          "title": "Reading",
+          "hits": []
+        },
+        "plugins": {
+          "title": "Plugins",
+          "hits": []
+        },
+        "info": {
+          "title": "Info & config",
+          "hits": []
+        }
+      },
+      "rail": [
+        "Appearance",
+        "Reading",
+        "Plugins",
+        "Info & config"
+      ],
+      "dyn": [
+        "Scanned 12 files · docs",
+        "8 outline items · Readme",
+        "3 matches",
+        "2 / 5 matches",
+        "指南 · 1,234 chars · utf-8 · 12 plugins · 35ms",
+        "Re-authorization failed: x"
+      ]
+    }
+  },
+  "exceptions": [
+    "Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'query') undefined"
+  ]
+}

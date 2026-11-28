@@ -1,0 +1,59 @@
+{
+  "shot": {
+    "keyboard": {
+      "visible": [
+        "plugins"
+      ],
+      "focused": "plugins"
+    },
+    "appearance": {
+      "visible": [
+        "appearance"
+      ],
+      "title": "外观",
+      "height": 563
+    },
+    "reading": {
+      "visible": [
+        "reading"
+      ],
+      "title": "阅读",
+      "height": 498
+    },
+    "plugins": {
+      "visible": [
+        "plugins"
+      ],
+      "title": "插件",
+      "height": 828
+    },
+    "info": {
+      "visible": [
+        "info"
+      ],
+      "title": "信息与配置",
+      "height": 421
+    }
+  },
+  "status": "已保存",
+  "calls": [
+    "options",
+    "sidePanel:7"
+  ],
+  "chromeKeys": [
+    "storage",
+    "runtime",
+    "windows",
+    "sidePanel",
+    "action"
+  ],
+  "callsType": "object",
+  "paletteAttr": "moss",
+  "version": "完全本地",
+  "docWidth": 680,
+  "viewport": 680,
+  "docHeight": 540,
+  "viewportH": 540,
+  "exceptions": [],
+  "logs": []
+}

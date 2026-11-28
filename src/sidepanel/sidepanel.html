@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>阅读侧栏</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="sp-head">
+    <div class="sp-brand">
+      <span class="sp-brand-mark" data-icon="book"></span>
+      <span><strong>MDV</strong><small>LOCAL READER</small></span>
+    </div>
+    <button type="button" id="sp-options" class="sp-btn sp-btn-icon" aria-label="打开设置" title="打开设置"><span data-icon="settings"></span></button>
+  </header>
+
+  <nav class="sp-tabs" role="tablist" aria-label="阅读侧栏视图">
+    <button type="button" id="sp-tab-button-folders" class="sp-tab is-active" data-tab="folders" role="tab" aria-selected="true" aria-controls="sp-tab-folders">文件夹</button>
+    <button type="button" id="sp-tab-button-outline" class="sp-tab" data-tab="outline" role="tab" aria-selected="false" aria-controls="sp-tab-outline" tabindex="-1">大纲</button>
+    <button type="button" id="sp-tab-button-search" class="sp-tab" data-tab="search" role="tab" aria-selected="false" aria-controls="sp-tab-search" tabindex="-1">搜索</button>
+  </nav>
+
+  <main class="sp-main">
+    <section id="sp-tab-folders" class="sp-panel" role="tabpanel" aria-labelledby="sp-tab-button-folders">
+      <div class="sp-actions">
+        <button type="button" id="sp-pick" class="sp-btn sp-btn-primary"><span data-icon="plus"></span>选择文件夹</button>
+        <button type="button" id="sp-rescan" class="sp-btn sp-btn-icon" aria-label="重新扫描" title="重新扫描"><span data-icon="refresh"></span></button>
+      </div>
+      <div id="sp-bookmarks" class="sp-bookmarks"></div>
+      <div id="sp-tree" class="sp-tree"></div>
+      <p class="sp-privacy"><span data-icon="lock"></span><span>文件只在本机读取。文件夹书签保存在 IndexedDB，重启后可重新授权。</span></p>
+    </section>
+
+    <section id="sp-tab-outline" class="sp-panel" role="tabpanel" aria-labelledby="sp-tab-button-outline" hidden>
+      <div class="sp-section-head"><span>当前文档</span><button type="button" id="sp-outline-refresh" class="sp-btn sp-btn-icon" aria-label="刷新大纲" title="刷新大纲"><span data-icon="refresh"></span></button></div>
+      <div id="sp-outline" class="sp-outline"></div>
+    </section>
+
+    <section id="sp-tab-search" class="sp-panel" role="tabpanel" aria-labelledby="sp-tab-button-search" hidden>
+      <label class="sp-sr-only" for="sp-query">在当前文档中查找</label>
+      <div class="sp-search-row">
+        <span class="sp-search-leading" data-icon="search"></span>
+        <input type="search" id="sp-query" placeholder="在当前文档中查找…" autocomplete="off">
+        <button type="button" id="sp-prev" class="sp-btn sp-btn-icon" aria-label="上一个匹配" title="上一个匹配"><span data-icon="up"></span></button>
+        <button type="button" id="sp-next" class="sp-btn sp-btn-icon" aria-label="下一个匹配" title="下一个匹配"><span data-icon="down"></span></button>
+      </div>
+      <p id="sp-search-count" class="sp-search-count" aria-live="polite"></p>
+      <div class="sp-empty sp-search-empty"><span data-icon="search"></span><strong>在文档里找一句话</strong><p>输入关键词，命中处会在当前阅读页高亮。按上下按钮跳转。</p></div>
+    </section>
+  </main>
+
+  <footer class="sp-status"><span class="sp-status-dot" aria-hidden="true"></span><span id="sp-status" role="status" aria-live="polite">未检测到阅读页面</span></footer>
+
+  <script src="../content/00-core.js"></script>
+  <script src="../shared/idb.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

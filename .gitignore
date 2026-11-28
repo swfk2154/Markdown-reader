@@ -1,0 +1,25 @@
+# build output / 构建产物
+dist/
+
+# third-party source snapshots kept locally only / 本地第三方源码快照，不入库
+reference/
+
+# test captures / 测试截图
+test/*.png
+
+# local engineering notes / 本地工程笔记
+.dev-notes-*
+
+# archives / 打包产物
+*.zip
+*.sha256
+
+# python
+__pycache__/
+*.pyc
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

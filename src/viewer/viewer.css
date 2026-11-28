@@ -1,0 +1,32 @@
+/* src/viewer/viewer.css — 扩展页阅读器的宿主差异与权限状态 */
+#mdv-content { padding-top: clamp(34px, 5vw, 58px); }
+#mdv-raw { margin-top: 30px; }
+#mdv-searchbar { top: calc(var(--mdv-toolbar-h) + 12px); }
+
+#mdv-permission {
+  position: relative;
+  max-width: 600px;
+  margin: clamp(70px, 12vh, 130px) auto;
+  padding: 38px 40px;
+  color: var(--mdv-fg);
+  font: 14px/1.75 var(--mdv-font-family);
+  background: var(--mdv-bg-elevated);
+  border: 1px solid var(--mdv-border);
+  border-radius: 16px;
+  box-shadow: var(--mdv-shadow-sm);
+}
+#mdv-permission::before {
+  content: "MDV";
+  display: block;
+  margin-bottom: 26px;
+  color: var(--mdv-accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+#mdv-permission h1 { margin: 0 0 12px; font-size: 23px; line-height: 1.35; letter-spacing: -.025em; }
+#mdv-permission p { margin: 0 0 24px; color: var(--mdv-fg-muted); }
+#mdv-permission .mdv-btn { min-height: 40px; padding: 0 17px; }
+@media (max-width: 640px) {
+  #mdv-permission { margin: 48px 18px; padding: 28px 24px; }
+}

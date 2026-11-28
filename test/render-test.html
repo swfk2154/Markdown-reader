@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>MDV 渲染内核运行时验证</title>
+  <link rel="stylesheet" href="../lib/github-markdown.css">
+  <link rel="stylesheet" href="../lib/hljs-themes.css">
+</head>
+<body>
+  <h1>MDV 渲染内核运行时验证</h1>
+  <div id="out" class="markdown-body"></div>
+  <pre id="report"></pre>
+
+  <script src="../lib/marked.min.js"></script>
+  <script src="../lib/purify.min.js"></script>
+  <script src="../lib/highlight.min.js"></script>
+  <script src="../lib/mermaid.min.js"></script>
+  <script src="../src/content/00-core.js"></script>
+  <script src="../src/content/10-render.js"></script>
+  <script src="../src/content/20-toc.js"></script>
+  <script src="../src/content/30-search.js"></script>
+  <script>
+    const SAMPLE = [
+      "# 一级标题",
+      "",
+      "## 二级标题",
+      "",
+      "GFM 表格：",
+      "",
+      "| 项 | 值 |",
+      "| --- | --- |",
+      "| 甲 | 1 |",
+      "| 乙 | 2 |",
+      "",
+      "- [x] 已完成任务",
+      "- [ ] 未完成任务",
+      "",
+      "~~删除线~~ 与 https://example.com 自动链接。",
+      "",
+      "Emoji :fire: :rocket: ，上标 x^2^ ，下标 H~2~O。",
+      "",
+      "++插入文本++ 与 ==高亮文本==。",
+      "",
+      "*[HTML]: Hyper Text Markup Language",
+      "",
+      "HTML 是缩写示例。",
+      "",
+      "术语",
+      ": 这是定义列表的释义。",
+      "",
+      "> [!WARNING]",
+      "> 这是告警块。",
+      "",
+      "脚注示例[^1]。",
+      "",
+      "[^1]: 这是脚注内容，含 **加粗**。",
+      "",
+      "```js",
+      "const a = 1; // 代码高亮",
+      "```",
+      "",
+      "```mermaid",
+      "graph TD; A-->B;",
+      "```",
+      "",
+      "外部链接：[GitHub](https://github.com)。",
+      "",
+      "<script>window.__XSS_EXECUTED = true;<\/script>",
+      '<img src=x onerror="window.__XSS_EXECUTED = true">',
+    ].join("\n");
+
+    const report = { checks: {}, errors: [] };
+    try {
+      const s = MDV.normalize(null);
+      const html = MDV.renderDocument(SAMPLE, s);
+      const out = document.getElementById("out");
+      out.innerHTML = html;
+      MDV.bindDelegates(out);
+      MDV.enhanceAfterInsert(out, s);
+      MDV.buildToc(out, document.createElement("nav"), s);
+
+      const has = (re) => re.test(html);
+      report.checks = {
+        libs: {
+          marked: typeof marked !== "undefined",
+          DOMPurify: typeof DOMPurify !== "undefined",
+          hljs: typeof hljs !== "undefined",
+          mermaid: typeof mermaid !== "undefined",
+        },
+        table: has(/<table/),
+        taskList: has(/type="checkbox"/),
+        strikethrough: has(/<del>/),
+        autolink: has(/href="https:\/\/example\.com"/),
+        emoji: has(/🔥/) && has(/🚀/),
+        sup: has(/<sup>/),
+        sub: has(/<sub>/),
+        ins: has(/<ins>/),
+        mark: has(/<mark>/),
+        abbr: has(/<abbr /),
+        deflist: has(/<dl>/),
+        alert: has(/mdv-alert-warning/),
+        footnoteRef: has(/mdv-fnref/),
+        footnoteSection: has(/mdv-footnotes/),
+        headingAnchor: has(/mdv-anchor/),
+        copyButton: has(/data-mdv-copy/),
+        highlight: has(/class="hljs/),
+        mermaidBlock: has(/mdv-mermaid/),
+        externalRel: has(/rel="noopener noreferrer nofollow"/),
+        xssScriptRemoved: !has(/<script/i),
+        xssOnerrorRemoved: !has(/onerror=/i),
+        xssNotExecuted: !window.__XSS_EXECUTED,
+      };
+      report.pluginCount = Object.keys(s.plugins).filter((k) => s.plugins[k]).length;
+      report.htmlLength = html.length;
+
+      const n = MDV.searchIn(out, "标题");
+      report.checks.searchHighlight = n > 0;
+      report.searchHits = n;
+      MDV.clearSearch(out);
+      report.checks.searchCleared = out.querySelectorAll("mark.mdv-hit").length === 0;
+    } catch (e) {
+      report.errors.push(e && e.stack ? e.stack : String(e));
+    }
+    window.__MDV_TEST__ = report;
+    document.getElementById("report").textContent = JSON.stringify(report, null, 2);
+  </script>
+</body>
+</html>

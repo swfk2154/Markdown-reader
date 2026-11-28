@@ -1,0 +1,112 @@
+{
+  "manifest_version": 3,
+  "name": "本地 Markdown 阅读器",
+  "short_name": "MDV",
+  "version": "1.0.0",
+  "description": "纯本地 Markdown 渲染查看：目录大纲、文件夹树、文内搜索、自动刷新、排版与 Markdown 插件配置。无后端、无账号、无遥测。",
+  "minimum_chrome_version": "114",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "MDV 设置",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/sidepanel.html"
+  },
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "file:///*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/options/options.html",
+        "src/viewer/viewer.html",
+        "src/sidepanel/sidepanel.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "file:///*",
+        "*://*/*.md", "*://*/*.md?*",
+        "*://*/*.markdown", "*://*/*.markdown?*",
+        "*://*/*.mdx", "*://*/*.mdx?*",
+        "*://*/*.mkd", "*://*/*.mkd?*",
+        "*://*/*.mdown", "*://*/*.mdown?*",
+        "*://*/*.mdc", "*://*/*.mdc?*",
+        "*://*/*.MD", "*://*/*.MD?*",
+        "*://*/*.MARKDOWN", "*://*/*.MARKDOWN?*",
+        "*://*/*.MDX", "*://*/*.MDX?*"
+      ],
+      "css": [
+        "lib/github-markdown.css",
+        "lib/github-markdown-theme-override.css",
+        "lib/hljs-themes.css",
+        "src/content/style.css"
+      ],
+      "js": [
+        "lib/marked.min.js",
+        "lib/purify.min.js",
+        "lib/highlight.min.js",
+        "lib/mermaid.min.js",
+        "src/content/00-core.js",
+        "src/content/10-render.js",
+        "src/content/20-toc.js",
+        "src/content/30-search.js",
+        "src/content/40-tree.js",
+        "src/content/50-appearance.js",
+        "src/content/60-refresh.js",
+        "src/content/70-main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "toggleCentered": {
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "切换内容居中"
+    },
+    "toggleTheme": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "切换明暗主题"
+    },
+    "toggleRefresh": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "切换自动刷新"
+    },
+    "toggleSide": {
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "切换页面内侧栏"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"
+  }
+}

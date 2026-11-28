@@ -1,0 +1,86 @@
+/* src/popup/popup.css — 工具栏弹出设置面板（令牌与表单控件复用 options.css） */
+html, body { width: 680px; height: 540px; overflow: hidden; }
+body { padding: 0; font-size: 13px; background: var(--op-card); }
+.pp { display: flex; width: 100%; height: 100dvh; }
+
+/* 左侧图标导航 */
+.pp-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 76px; flex: 0 0 76px; padding: 18px 0; background: var(--op-bg); border-right: 1px solid var(--op-border); }
+.pp-rail-btn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; color: var(--op-muted); background: transparent; border: 0; border-radius: 12px; cursor: pointer; transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+.pp-rail-btn .mdv-icon { width: 22px; height: 22px; }
+.pp-rail-btn:hover { color: var(--op-fg); background: var(--op-subtle); }
+.pp-rail-btn.is-active { color: var(--op-accent); background: var(--op-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--op-accent) 35%, transparent); }
+
+/* 右侧内容 */
+.pp-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pp-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 26px 12px; }
+.pp-head h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.pp-link { padding: 4px 0; color: var(--op-muted); font-size: 12px; background: transparent; border: 0; cursor: pointer; }
+.pp-link:hover { color: var(--op-accent); }
+.pp-scroll { flex: 1; min-height: 0; padding: 0 26px 20px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--op-border-strong) transparent; }
+.pp-panel[hidden] { display: none; }
+
+/* 行式表单 */
+.pp-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 56px; border-bottom: 1px solid var(--op-border); }
+.pp-col { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 0; }
+.pp-label { display: flex; flex-direction: column; gap: 7px; color: var(--op-fg); font-size: 12.5px; font-weight: 600; }
+.pp-label > span:first-child { display: block; min-height: 20px; font-weight: 600; }
+.pp-label output { margin-left: 4px; color: var(--op-accent); font-variant-numeric: tabular-nums; }
+.pp-label small { margin-left: 5px; color: var(--op-muted); font-size: 10.5px; font-weight: 400; }
+.pp-row > .pp-label { flex: 0 0 auto; font-weight: 600; }
+.pp-label select, .pp-label input[type="number"], .pp-label input[type="range"] { width: 100%; }
+.pp-label select, .pp-label input[type="number"], .pp-label textarea { min-height: 36px; padding: 6px 10px; color: var(--op-fg); font: inherit; font-size: 12.5px; background: var(--op-subtle); border: 1px solid var(--op-border); border-radius: 8px; outline: 0; transition: border-color 150ms ease, background-color 150ms ease; }
+.pp-label select { cursor: pointer; }
+.pp-label select:hover, .pp-label input[type="number"]:hover { border-color: var(--op-border-strong); }
+.pp-label select:focus, .pp-label input:focus, .pp-label textarea:focus { background: var(--op-card); border-color: var(--op-accent); }
+.pp-label input[type="range"] { height: 22px; margin: 0; accent-color: var(--op-accent); cursor: pointer; }
+.pp-label textarea { resize: vertical; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; }
+.pp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-top: 14px; }
+.pp-gap { margin-top: 14px; }
+
+/* 分段选择（主题 / 代码块主题） */
+.pp-seg { display: inline-flex; gap: 3px; padding: 3px; background: var(--op-subtle); border: 1px solid var(--op-border); border-radius: 10px; }
+.pp-seg label { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 13px; color: var(--op-muted); font-size: 12px; border-radius: 7px; cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
+.pp-seg label:hover { color: var(--op-fg); }
+.pp-seg label:has(input:checked) { color: var(--op-fg); font-weight: 600; background: var(--op-card); box-shadow: 0 1px 3px rgba(32, 43, 35, .1); }
+.pp-seg input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pp-seg input:focus-visible + span { outline: 2px solid var(--op-accent); outline-offset: 2px; border-radius: 4px; }
+.pp-seg .mdv-icon { width: 15px; height: 15px; }
+
+/* 开关 */
+.pp-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin-top: 14px; }
+.pp-checks label, .pp-checks-list label { display: flex; align-items: center; gap: 11px; min-height: 46px; color: var(--op-fg); font-size: 12.5px; cursor: pointer; }
+.pp-checks label:hover { color: var(--op-accent); }
+.pp-checks input[type="checkbox"] { position: relative; width: 32px; height: 18px; flex: 0 0 auto; margin: 0; appearance: none; background: var(--op-border-strong); border: 0; border-radius: 20px; cursor: pointer; transition: background-color 180ms ease; }
+.pp-checks input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--op-card); border-radius: 50%; box-shadow: 0 1px 2px rgba(32, 43, 35, .2); transition: transform 180ms cubic-bezier(.16, 1, .3, 1); }
+.pp-checks input[type="checkbox"]:checked { background: var(--op-accent); }
+.pp-checks input[type="checkbox"]:checked::after { transform: translateX(14px); }
+.pp-checks-list { grid-template-columns: 1fr; }
+.pp-checks-list label { border-bottom: 1px solid var(--op-border); }
+.pp-gap.pp-checks { display: flex; }
+
+/* 插件列表（复用 options.js 生成的结构） */
+#op-plugins { margin: 0; }
+.op-plugin-group { margin-top: 16px; }
+.op-plugin-group:first-child { margin-top: 0; }
+.op-plugin-list { grid-template-columns: 1fr; }
+.op-plugin-list label { min-height: 42px; padding: 8px 4px; }
+
+/* 信息页 */
+.pp-info-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.pp-brand-mark { display: grid; place-items: center; width: 40px; height: 40px; color: var(--op-accent); background: var(--op-accent-soft); border-radius: 11px; }
+.pp-brand-mark .mdv-icon { width: 22px; height: 22px; }
+.pp-info-head div { display: flex; flex-direction: column; }
+.pp-info-head strong { font-size: 13.5px; }
+.pp-info-head small { color: var(--op-muted); font-size: 11px; }
+.pp-text { margin: 0 0 14px; color: var(--op-muted); font-size: 12px; line-height: 1.7; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.pp-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+
+/* 底栏 */
+.pp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 26px 12px; background: var(--op-bg); border-top: 1px solid var(--op-border); }
+.pp-side-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; color: var(--op-fg); font-size: 12px; background: var(--op-card); border: 1px solid var(--op-border); border-radius: 8px; cursor: pointer; }
+.pp-side-btn:hover { color: var(--op-accent); border-color: var(--op-border-strong); }
+.pp-side-btn .mdv-icon { width: 15px; height: 15px; }
+
+button:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }

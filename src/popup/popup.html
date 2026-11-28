@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-mdv-palette="moss">
+<head>
+  <meta charset="utf-8">
+  <title>MDV 设置</title>
+  <link rel="stylesheet" href="../options/options.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="pp">
+    <nav class="pp-rail" aria-label="设置分类">
+      <button type="button" class="pp-rail-btn is-active" data-pp="appearance" aria-label="外观" title="外观"><span data-icon="theme"></span></button>
+      <button type="button" class="pp-rail-btn" data-pp="reading" aria-label="阅读" title="阅读"><span data-icon="book"></span></button>
+      <button type="button" class="pp-rail-btn" data-pp="plugins" aria-label="插件" title="插件"><span data-icon="plus"></span></button>
+      <button type="button" class="pp-rail-btn" data-pp="info" aria-label="信息与配置" title="信息与配置"><span data-icon="settings"></span></button>
+    </nav>
+
+    <main class="pp-main">
+      <header class="pp-head">
+        <h1 id="pp-title">外观</h1>
+        <button type="button" id="op-expand" class="pp-link">完整设置页</button>
+      </header>
+
+      <div class="pp-scroll">
+        <section class="pp-panel" data-pp-panel="appearance">
+          <div class="pp-row">
+            <span class="pp-label">主题</span>
+            <div class="pp-seg" role="radiogroup" aria-label="明暗主题">
+              <label><input type="radio" name="ppTheme" value="auto" data-key="theme"><span data-icon="theme"></span>自动</label>
+              <label><input type="radio" name="ppTheme" value="light" data-key="theme">浅色</label>
+              <label><input type="radio" name="ppTheme" value="dark" data-key="theme">深色</label>
+            </div>
+          </div>
+          <div class="pp-row pp-col">
+            <span class="pp-label">主题色</span>
+            <div class="op-palette" role="radiogroup" aria-label="主题色">
+              <label><input type="radio" name="palette" value="moss" data-key="palette"><i style="--sw:#426b52"></i>苔绿</label>
+              <label><input type="radio" name="palette" value="ink" data-key="palette"><i style="--sw:#34567c"></i>黛蓝</label>
+              <label><input type="radio" name="palette" value="rose" data-key="palette"><i style="--sw:#8a4650"></i>绛红</label>
+              <label><input type="radio" name="palette" value="amber" data-key="palette"><i style="--sw:#8f5d1c"></i>琥珀</label>
+              <label><input type="radio" name="palette" value="graphite" data-key="palette"><i style="--sw:#49504b"></i>墨灰</label>
+            </div>
+          </div>
+          <div class="pp-row pp-col">
+            <label class="pp-label" for="pp-font">正文字体</label>
+            <select id="pp-font" data-key="textFont"><option value="default">系统默认</option><option value="serif">衬线（宋体 / Noto Serif）</option><option value="sans">无衬线（苹方 / 雅黑）</option><option value="mono">等宽</option></select>
+          </div>
+            <label class="pp-label"><span>正文字号 <output data-val="textSize"></output><small>px</small></span>
+              <input type="range" min="12" max="24" step="1" data-key="textSize">
+            </label>
+          <div class="pp-row pp-col">
+            <span class="pp-label">代码块主题</span>
+            <div class="pp-seg" role="radiogroup" aria-label="代码块主题">
+              <label><input type="radio" name="ppCode" value="auto" data-key="codeTheme">跟随主题</label>
+              <label><input type="radio" name="ppCode" value="light" data-key="codeTheme">浅色</label>
+              <label><input type="radio" name="ppCode" value="dark" data-key="codeTheme">深色</label>
+            </div>
+          </div>
+          <div class="pp-grid2">
+            <label class="pp-label"><span>内容宽度 <small>px · 0 不限制</small></span><input type="number" min="0" max="4000" step="20" data-key="contentWidth"></label>
+            <label class="pp-label"><span>侧栏宽度 <small>px</small></span><input type="number" min="180" max="600" step="10" data-key="sideWidth"></label>
+          </div>
+          <div class="pp-checks">
+            <label><input type="checkbox" data-key="centered"><span>内容居中</span></label>
+            <label><input type="checkbox" data-key="enableCustomWidth"><span>自定义内容宽度</span></label>
+            <label><input type="checkbox" data-key="codeWrap"><span>代码块换行</span></label>
+            <label><input type="checkbox" data-key="wideTables"><span>宽表格模式</span></label>
+          </div>
+        </section>
+
+        <section class="pp-panel" data-pp-panel="reading" hidden>
+          <div class="pp-checks pp-checks-list">
+            <label><input type="checkbox" data-key="tocVisible"><span>显示页面内侧栏</span></label>
+            <label><input type="checkbox" data-key="showSiblingFiles"><span>列出同目录文档</span></label>
+            <label><input type="checkbox" data-key="autoRefresh"><span>文档自动刷新</span></label>
+            <label><input type="checkbox" data-key="outlineExpandable"><span>允许折叠大纲层级</span></label>
+          </div>
+          <div class="pp-grid2 pp-gap">
+            <label class="pp-label"><span>刷新间隔 <small>秒</small></span><input type="number" min="0.2" max="60" step="0.1" data-key="refreshInterval"></label>
+            <label class="pp-label">大纲最大层级<input type="number" min="1" max="6" step="1" data-key="maxOutlineLevel"></label>
+          </div>
+          <label class="pp-label pp-gap">文本编码<select data-key="charset"><option value="auto">自动（UTF-8，乱码时回退 GBK）</option><option value="utf-8">强制 UTF-8</option><option value="gbk">强制 GBK</option></select></label>
+          <label class="pp-label"><span>大文件阈值 <small>字符数</small></span><input type="number" min="65536" step="65536" data-key="maxRenderChars"></label>
+          <label class="pp-label">界面语言<select data-key="language"><option value="zh">简体中文</option><option value="en">English</option></select></label>
+        </section>
+
+        <section class="pp-panel" data-pp-panel="plugins" hidden>
+          <div id="op-plugins"></div>
+        </section>
+
+        <section class="pp-panel" data-pp-panel="info" hidden>
+          <div class="pp-info-head"><span class="pp-brand-mark" data-icon="book"></span><div><strong>MDV 本地 Markdown 阅读器</strong><small id="pp-version"></small></div></div>
+          <p class="pp-text">纯本地渲染：无后端、无账号、无遥测，文档不会离开本机。配置保存在本机扩展存储中。</p>
+          <div class="pp-actions">
+            <button type="button" id="op-export" class="op-btn">导出配置</button>
+            <button type="button" id="op-import" class="op-btn">导入配置</button>
+            <button type="button" id="op-reset" class="op-btn op-btn-danger">恢复默认</button>
+            <input type="file" id="op-file" accept="application/json" hidden>
+          </div>
+          <p class="pp-text pp-keys"><kbd>Alt</kbd><kbd>Shift</kbd> + <kbd>C</kbd> <span>居中</span> · <kbd>T</kbd> <span>主题</span> · <kbd>R</kbd> <span>自动刷新</span> · <kbd>B</kbd> <span>页面内侧栏</span></p>
+          <label class="pp-label"><span>自定义 CSS <small>仅作用于阅读视图，开启后才生效</small></span>
+            <textarea data-key="customCSS" rows="5" spellcheck="false" placeholder="#mdv-content { letter-spacing: .02em; }"></textarea>
+          </label>
+          <label class="pp-checks pp-gap"><input type="checkbox" data-key="enableCustomCSS"><span>启用自定义 CSS</span></label>
+        </section>
+      </div>
+
+      <footer class="pp-foot">
+        <span class="op-save-state"><i></i><span id="op-status" role="status" aria-live="polite">配置已保存</span></span>
+        <button type="button" id="pp-sidepanel" class="pp-side-btn"><span data-icon="book"></span>打开文件侧栏</button>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../content/00-core.js"></script>
+  <script src="../options/options.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

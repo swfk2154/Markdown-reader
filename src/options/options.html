@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>设置 · 本地 Markdown 阅读器</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="op-wrap">
+    <header class="op-head">
+      <div class="op-head-copy">
+        <div class="op-eyebrow"><span class="op-brand-mark" data-icon="book"></span><span>MDV</span><span class="op-local-badge"><i></i>完全本地</span></div>
+        <h1>阅读器设置</h1>
+        <p class="op-sub">调整一次，所有阅读页即时生效。配置仅保存在本机，不需要账号，也不会上传文档。</p>
+      </div>
+      <div class="op-head-actions" aria-label="配置管理">
+        <button type="button" id="op-export" class="op-btn">导出配置</button>
+        <button type="button" id="op-import" class="op-btn">导入配置</button>
+        <button type="button" id="op-reset" class="op-btn op-btn-danger">恢复默认</button>
+        <input type="file" id="op-file" accept="application/json" hidden>
+      </div>
+    </header>
+
+    <main>
+      <section class="op-card" aria-labelledby="op-appearance-title">
+        <div class="op-section-head"><span class="op-section-index">01</span><div><h2 id="op-appearance-title">外观与排版</h2><p>让主题、字体与版心适应你的阅读习惯。</p></div></div>
+        <div class="op-grid">
+          <label class="op-field"><span>主题</span>
+            <select data-key="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select>
+          </label>
+          <label class="op-field"><span>代码块主题</span>
+            <select data-key="codeTheme"><option value="auto">跟随主题</option><option value="light">浅色</option><option value="dark">深色</option></select>
+          </label>
+          <label class="op-field"><span>正文字体</span>
+            <select data-key="textFont"><option value="default">系统默认</option><option value="serif">衬线（宋体 / Noto Serif）</option><option value="sans">无衬线（苹方 / 雅黑）</option><option value="mono">等宽</option></select>
+          </label>
+          <label class="op-field"><span>界面语言</span>
+            <select data-key="language"><option value="zh">简体中文</option><option value="en">English</option></select>
+          </label>
+          <label class="op-field op-range-field"><span>正文字号 <output data-val="textSize"></output><small>px</small></span>
+            <input type="range" min="12" max="24" step="1" data-key="textSize">
+            <span class="op-range-limits" aria-hidden="true"><small>12</small><small>24</small></span>
+          </label>
+          <label class="op-field"><span>内容宽度 <small>px · 0 为不限制</small></span>
+            <input type="number" min="0" max="4000" step="20" data-key="contentWidth">
+          </label>
+          <label class="op-field"><span>侧栏宽度 <small>px</small></span>
+            <input type="number" min="180" max="600" step="10" data-key="sideWidth">
+          </label>
+        </div>
+        <div class="op-palette-field" role="radiogroup" aria-label="主题色">
+          <span class="op-palette-label">主题色 <small>强调色方案，阅读页、侧栏与设置页同步</small></span>
+          <div class="op-palette">
+            <label><input type="radio" name="palette" value="moss" data-key="palette"><i style="--sw:#426b52"></i>苔绿</label>
+            <label><input type="radio" name="palette" value="ink" data-key="palette"><i style="--sw:#34567c"></i>黛蓝</label>
+            <label><input type="radio" name="palette" value="rose" data-key="palette"><i style="--sw:#8a4650"></i>绛红</label>
+            <label><input type="radio" name="palette" value="amber" data-key="palette"><i style="--sw:#8f5d1c"></i>琥珀</label>
+            <label><input type="radio" name="palette" value="graphite" data-key="palette"><i style="--sw:#49504b"></i>墨灰</label>
+          </div>
+        </div>
+        <div class="op-checks">
+          <label><input type="checkbox" data-key="centered"><span>文档内容居中</span></label>
+          <label><input type="checkbox" data-key="enableCustomWidth"><span>自定义内容宽度</span></label>
+          <label><input type="checkbox" data-key="codeWrap"><span>代码块自动换行</span></label>
+          <label><input type="checkbox" data-key="wideTables"><span>宽表格模式</span></label>
+          <label><input type="checkbox" data-key="enableCustomCSS"><span>启用自定义 CSS</span></label>
+        </div>
+        <label class="op-field op-full"><span>自定义 CSS <small>仅作用于本机阅读视图</small></span>
+          <textarea data-key="customCSS" rows="6" spellcheck="false" placeholder="#mdv-content { letter-spacing: .02em; }"></textarea>
+        </label>
+      </section>
+
+      <section class="op-card" aria-labelledby="op-reading-title">
+        <div class="op-section-head"><span class="op-section-index">02</span><div><h2 id="op-reading-title">阅读与文件</h2><p>控制文档导航、刷新行为与本地文件兼容性。</p></div></div>
+        <div class="op-grid">
+          <label class="op-field"><span>大纲最大层级</span><input type="number" min="1" max="6" step="1" data-key="maxOutlineLevel"></label>
+          <label class="op-field"><span>自动刷新间隔 <small>秒 · 最小 0.2</small></span><input type="number" min="0.2" max="60" step="0.1" data-key="refreshInterval"></label>
+          <label class="op-field"><span>文本编码</span><select data-key="charset"><option value="auto">自动（UTF-8，乱码时回退 GBK）</option><option value="utf-8">强制 UTF-8</option><option value="gbk">强制 GBK</option></select></label>
+          <label class="op-field"><span>大文件阈值 <small>字符数</small></span><input type="number" min="65536" step="65536" data-key="maxRenderChars"></label>
+        </div>
+        <div class="op-checks">
+          <label><input type="checkbox" data-key="tocVisible"><span>显示页面内侧栏</span></label>
+          <label><input type="checkbox" data-key="outlineExpandable"><span>允许折叠大纲层级</span></label>
+          <label><input type="checkbox" data-key="showSiblingFiles"><span>列出同目录文档</span></label>
+          <label><input type="checkbox" data-key="autoRefresh"><span>文档自动刷新</span></label>
+        </div>
+        <p class="op-note"><span data-icon="lock"></span><span>「同目录文件」需在扩展详情页开启「允许访问文件网址」。也可以使用原生侧栏选择文件夹，获得完整目录树与书签。</span></p>
+      </section>
+
+      <section class="op-card" aria-labelledby="op-plugins-title">
+        <div class="op-section-head"><span class="op-section-index">03</span><div><h2 id="op-plugins-title">Markdown 渲染插件</h2><p>每个开关都直接控制渲染管线，变更会即时应用到已打开的页面。</p></div></div>
+        <div id="op-plugins"></div>
+      </section>
+    </main>
+
+    <footer class="op-foot">
+      <span class="op-save-state"><i></i><span id="op-status" role="status" aria-live="polite">配置已保存</span></span>
+      <span class="op-shortcuts"><kbd>Alt</kbd><kbd>Shift</kbd><span>+</span><kbd>C</kbd> 居中<span class="op-shortcut-sep">/</span><kbd>T</kbd> 主题<span class="op-shortcut-sep">/</span><kbd>R</kbd> 刷新<span class="op-shortcut-sep">/</span><kbd>B</kbd> 侧栏</span>
+    </footer>
+  </div>
+
+  <script src="../content/00-core.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
