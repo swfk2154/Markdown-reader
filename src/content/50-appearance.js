@@ -4,8 +4,7 @@
  * 【决策】
  *  - 主题用 html[data-theme="light|dark"]，与 lib/github-markdown-theme-override.css
  *    和 lib/hljs-themes.css 的选择器一致，直接复用 vendored 样式，不重复造轮子。
- *  - 字体只用系统字体栈（官方 3.6.33 打包了 8.5MB NotoSerifSC.woff，
- *    这里主动抛弃这个缺点），换字体不产生任何额外体积与网络请求。
+ *  - 字体只用系统字体栈（不打包任何网络字体），换字体不产生额外体积与网络请求。
  *  - 自定义 CSS 由用户自己写在设置页，注入 <style id="mdv-custom-css">；
  *    这是用户对本机的显式配置，不属于第三方内容。
  *  - 所有状态从 chrome.storage.local 读取，service worker 快捷键改配置后

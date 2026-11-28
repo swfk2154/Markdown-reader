@@ -4,11 +4,11 @@
  * 【架构】side_panel 是扩展页，与 content script 属于两个世界，通信只能走
  * chrome.tabs.sendMessage。这里不直接读页面 DOM，也不请求 host 权限。
  *
- * 【优点来源】
- *  - josepedrodiaz/pretty-markdown-navigator：File System Access API +
- *    IndexedDB 存目录句柄做书签、重启后重新授权。
- *  - byteluck/Local-Markdown-Reader：显式授权文件夹后枚举树、切换兄弟文件。
- *  - 官方 3.6.33 的「文件夹目录」是 Pro 付费项，这里免费开放。
+ * 【设计】
+ *  - 用 File System Access API 显式授权文件夹，IndexedDB 存目录句柄，
+ *    重启后重新授权即可恢复文件树。
+ *  - 授权后枚举整棵树、支持切换同目录兄弟文件。
+ *  - 文件夹目录不做付费限制，全部功能免费可用。
  */
 (function () {
   "use strict";

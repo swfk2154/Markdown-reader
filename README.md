@@ -184,14 +184,6 @@ any check fails, so a broken zip cannot be published by accident.
   `manifest.json` and turn the Mermaid plugin off if you never draw diagrams.
 - **Chrome/Edge only.** No Firefox build.
 
-## Credits
-
-Prior art that shaped the design: [shawnmuggle/markdown-reader](https://github.com/shawnmuggle/markdown-reader)
-(zero-build + vendored libs), [byteluck/Local-Markdown-Reader](https://github.com/byteluck/Local-Markdown-Reader)
-(File System Access workflow), [josepedrodiaz/pretty-markdown-navigator](https://github.com/josepedrodiaz/pretty-markdown-navigator)
-(native side panel + handle persistence). Bundled libraries keep their own licenses —
-see `lib/` for the original files.
-
 ## License
 
 [MIT](LICENSE) © 2026 swfk2154

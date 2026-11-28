@@ -4,12 +4,11 @@
  * 职责：
  *  1. onInstalled / onStartup 写入默认配置（只写一次，不覆盖用户设置）。
  *  2. action.onClicked 打开原生 side_panel。MV3 的 commands 上限是 4 个，
- *     全部留给对齐官方的 4 个 Alt+Shift 快捷键，侧栏不占用命令名额。
+ *     全部留给 4 个 Alt+Shift 快捷键，侧栏不占用命令名额。
  *  3. 快捷键直接改 chrome.storage.local；content script 通过
  *     storage.onChanged 自动生效，不需要 SW 记任何状态。
  *  4. webNavigation.onErrorOccurred 做「脏路径自愈」——从聊天窗口复制的
  *     file:// 路径常带上尾随括号，导航失败后剥掉再重试一次。
- *     （吸收自 shawnmuggle/markdown-reader 的 src/bg.js）
  *
  * 【MV3 红线】service worker 随时被回收，不能放长期内存状态。下面的
  * lastFix Map 只用于防止单次重定向循环，随进程回收自然清空，不做持久化。

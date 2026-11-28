@@ -4,7 +4,6 @@
  * 【决策】chrome.storage 只能存可 JSON 序列化的数据，存不了
  * FileSystemDirectoryHandle；但 IndexedDB 的结构化克隆可以。目录句柄落在
  * 扩展自己的 origin 下的 IndexedDB，站点脚本读不到，卸载扩展才消失。
- * 参考并重写自 josepedrodiaz/pretty-markdown-navigator 的 idb.js。
  */
 (function () {
   "use strict";

@@ -1,14 +1,12 @@
 /*
  * 60-refresh.js — 源文件读取（含编码自适应）与自动刷新
  *
- * 【优点来源 / 决策】
- *  - 官方 3.6.33 有"文档自动刷新"（Free），但直接读 DOM 的 <pre> 文本，
- *    中文 Windows 上 GBK 编码的 .md 会乱码。这里改为 fetch 原始字节 +
- *    TextDecoder 解码：默认 UTF-8，检测到替换字符 U+FFFD 时自动回退 GBK，
- *    并把实际使用的编码回传给 UI。对应设置项 charset: auto|utf-8|gbk。
- *  - 吸收 josepedrodiaz/pretty-markdown-navigator 的 live refresh，并补上它
- *    ROADMAP 里列为"待办"的改进：刷新后用「最近的标题锚点」而非像素偏移
- *    恢复位置，文档变短时不会跳位。
+ * 【决策】
+ *  - 自动刷新读的是源文件原始字节而不是渲染后 DOM 的 <pre> 文本：中文
+ *    Windows 上 GBK 编码的 .md 直接读 DOM 会乱码。这里用 fetch + TextDecoder
+ *    解码：默认 UTF-8，检测到替换字符 U+FFFD 时自动回退 GBK，并把实际使用的
+ *    编码回传给 UI。对应设置项 charset: auto|utf-8|gbk。
+ *  - 刷新后用「最近的标题锚点」而非像素偏移恢复位置，文档变短时不会跳位。
  *  - setInterval 只存在于 content script（service worker 会被回收，不能用
  *    常驻定时器，这是 MV3 红线）。
  */

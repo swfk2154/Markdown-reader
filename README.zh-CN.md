@@ -173,13 +173,6 @@ python tools/pack.py      # 跑同样的校验，通过后产出 dist/MDV 与 zi
   并在设置里关闭 Mermaid 插件，其余功能不受影响。
 - **只支持 Chrome / Edge**，不提供 Firefox 版本。
 
-## 致谢
-
-设计参考：[shawnmuggle/markdown-reader](https://github.com/shawnmuggle/markdown-reader)
-（零构建 + vendored 依赖）、[byteluck/Local-Markdown-Reader](https://github.com/byteluck/Local-Markdown-Reader)
-（File System Access 流程）、[josepedrodiaz/pretty-markdown-navigator](https://github.com/josepedrodiaz/pretty-markdown-navigator)
-（原生侧栏 + 句柄持久化）。打包进来的第三方库各自保留原许可，见 `lib/`。
-
 ## 许可
 
 [MIT](LICENSE) © 2026 swfk2154
