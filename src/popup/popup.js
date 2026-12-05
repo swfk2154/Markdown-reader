@@ -15,7 +15,8 @@
     buttons.forEach((b) => {
       const on = b.getAttribute("data-pp") === name;
       b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", String(on));
+      // 4 个按钮是互斥的视图切换，不是独立开关 → 用 tab 语义而不是 aria-pressed
+      b.setAttribute("aria-selected", String(on));
       b.tabIndex = on ? 0 : -1;
       if (on && focus) b.focus();
     });
@@ -28,7 +29,11 @@
   }
 
   buttons.forEach((btn, index) => {
-    btn.setAttribute("aria-pressed", String(btn.classList.contains("is-active")));
+    // 初始化也要收敛 roving tabindex：只设 aria-selected 而不设 tabIndex 时，
+    // 首次打开弹窗 4 个 rail 按钮全部可 tab（4 个 stop），点过任一项后才收敛为 1。
+    const initOn = btn.classList.contains("is-active");
+    btn.setAttribute("aria-selected", String(initOn));
+    btn.tabIndex = initOn ? 0 : -1;
     btn.addEventListener("click", () => activate(btn.getAttribute("data-pp"), false));
     btn.addEventListener("keydown", (e) => {
       if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;

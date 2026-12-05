@@ -84,7 +84,10 @@
   function markActive() {
     hits.forEach((m, i) => m.classList.toggle("mdv-hit-active", i === cursor));
     if (cursor >= 0 && hits[cursor]) {
-      hits[cursor].scrollIntoView({ behavior: "smooth", block: "center" });
+      // 目标已在视口内时不做平滑滚动：连续按 Enter 时那 400ms 是纯等待。
+      const r = hits[cursor].getBoundingClientRect();
+      const inView = r.top >= 80 && r.bottom <= window.innerHeight - 40; // 80 = 工具栏 58 + 余量
+      hits[cursor].scrollIntoView({ behavior: inView ? "auto" : MDV.scrollBehavior(), block: "center" });
     }
   }
 

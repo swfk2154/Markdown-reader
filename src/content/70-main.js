@@ -65,24 +65,26 @@
 
   function layoutHtml(lang) {
     return (
+      // 2.4.1 Bypass Blocks：大纲可能有 100+ 项，键盘用户不该被迫 tab 穿过全部大纲。
+      '<a class="mdv-skip" href="#mdv-content">' + MDV.t("skip", lang) + "</a>" +
       '<header id="mdv-toolbar" aria-label="阅读工具栏">' +
-      '<span class="mdv-brand" aria-label="MDV">' + MDV.icon("book") + '<span>MDV</span></span>' +
+      '<span class="mdv-brand">' + MDV.icon("book") + '<span>MDV</span></span>' +
       '<button type="button" class="mdv-btn mdv-btn-icon" data-act="side" aria-label="' + MDV.t("side", lang) + '" aria-pressed="true" title="' + MDV.t("side", lang) + '">' + MDV.icon("menu") + '</button>' +
       '<span class="mdv-toolbar-divider" aria-hidden="true"></span>' +
       '<span id="mdv-title"></span><span class="mdv-spacer"></span>' +
       '<div class="mdv-toolbar-actions">' +
       '<button type="button" class="mdv-btn mdv-btn-icon" data-act="search" aria-label="' + MDV.t("search", lang) + '" title="' + MDV.t("search", lang) + '">' + MDV.icon("search") + '</button>' +
       '<button type="button" class="mdv-btn mdv-btn-icon" data-act="raw" aria-label="' + MDV.t("raw", lang) + '" aria-pressed="false" title="' + MDV.t("raw", lang) + '">' + MDV.icon("file") + '</button>' +
-      '<button type="button" class="mdv-btn mdv-btn-icon" data-act="theme" aria-label="' + MDV.t("theme", lang) + '" title="' + MDV.t("theme", lang) + '">' + MDV.icon("theme") + '</button>' +
+      '<button type="button" class="mdv-btn mdv-btn-icon" data-act="theme" aria-label="' + MDV.t("theme", lang) + '" aria-pressed="false" title="' + MDV.t("theme", lang) + '">' + MDV.icon("theme") + '</button>' +
       '<button type="button" class="mdv-btn mdv-btn-icon" data-act="refresh" aria-label="' + MDV.t("refresh", lang) + '" aria-pressed="false" title="' + MDV.t("refresh", lang) + '">' + MDV.icon("refresh") + '</button>' +
       '<button type="button" class="mdv-btn mdv-btn-icon" data-act="options" aria-label="' + MDV.t("options", lang) + '" title="' + MDV.t("options", lang) + '">' + MDV.icon("settings") + '</button>' +
       '</div><span id="mdv-reading-progress" aria-hidden="true"></span></header>' +
       '<aside id="mdv-side" aria-label="文档导航">' +
-      '<section class="mdv-side-box"><h3>' + MDV.t("files", lang) + '</h3><div id="mdv-files"></div></section>' +
-      '<section class="mdv-side-box mdv-side-grow"><h3>' + MDV.t("toc", lang) + '</h3><nav id="mdv-toc"></nav></section>' +
+      '<section class="mdv-side-box"><h2>' + MDV.t("files", lang) + '</h2><div id="mdv-files"></div></section>' +
+      '<section class="mdv-side-box mdv-side-grow"><h2>' + MDV.t("toc", lang) + '</h2><nav id="mdv-toc"></nav></section>' +
       "</aside>" +
       '<div id="mdv-main-wrap">' +
-      '<main id="mdv-content" class="markdown-body"></main>' +
+      '<main id="mdv-content" class="markdown-body" tabindex="-1"></main>' +
       '<pre id="mdv-raw" hidden></pre>' +
       "</div>" +
       '<div id="mdv-searchbar" role="search" aria-label="文内搜索" hidden>' +
@@ -166,9 +168,9 @@
       return;
     }
     const parentHref = new URL(".", location.href).href;
-    const html = ['<a class="mdv-file mdv-file-up" href="' + parentHref + '">↑ ' + MDV.t("parent", settings.language) + "</a>"];
+    const html = ['<a class="mdv-file mdv-file-up" href="' + parentHref + '"><span>↑ ' + MDV.t("parent", settings.language) + "</span></a>"];
     list.forEach((f) => {
-      html.push('<a class="mdv-file" href="' + MDV.escapeHtml(f.href) + '" title="' + MDV.escapeHtml(f.name) + '">' + MDV.escapeHtml(f.name) + "</a>");
+      html.push('<a class="mdv-file" href="' + MDV.escapeHtml(f.href) + '" title="' + MDV.escapeHtml(f.name) + '"><span>' + MDV.escapeHtml(f.name) + "</span></a>");
     });
     box.innerHTML = html.join("");
   }
@@ -180,9 +182,11 @@
     const side = document.querySelector('[data-act="side"]');
     const raw = document.querySelector('[data-act="raw"]');
     const refresh = document.querySelector('[data-act="refresh"]');
+    const theme = document.querySelector('[data-act="theme"]');
     if (side) side.setAttribute("aria-pressed", String(!document.body.classList.contains("mdv-side-collapsed") && !document.body.classList.contains("mdv-toc-hidden")));
     if (raw) raw.setAttribute("aria-pressed", String(rawMode));
     if (refresh) refresh.setAttribute("aria-pressed", String(!!settings.autoRefresh));
+    if (theme) theme.setAttribute("aria-pressed", String(document.documentElement.getAttribute("data-theme") === "dark"));
   }
 
   function setupReadingProgress() {
@@ -236,6 +240,9 @@
     if (count) count.textContent = "";
     const content = document.getElementById("mdv-content");
     if (content) MDV.clearSearch(content);
+    // 2.4.3：关闭后焦点不能掉回 <body>，送回触发它的工具栏按钮。
+    const trigger = document.querySelector('[data-act="search"]');
+    if (trigger) trigger.focus();
   }
 
   function doSearch(query) {
@@ -331,7 +338,7 @@
             break;
           case MDV.MSG.SCROLL_TO: {
             const h = document.getElementById(msg.id);
-            if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (h) h.scrollIntoView({ behavior: MDV.scrollBehavior(), block: "start" });
             sendResponse({ ok: !!h });
             break;
           }
@@ -396,7 +403,12 @@
     document.body.appendChild(wrap);
     document.body.appendChild(pre);
     MDV.applyAppearance(settings);
-    document.getElementById("mdv-force").addEventListener("click", onForce);
+    // 2.4.3：整块重建 DOM 后焦点会丢失，落到唯一的主操作按钮上。
+    const forceBtn = document.getElementById("mdv-force");
+    if (forceBtn) {
+      forceBtn.addEventListener("click", onForce);
+      forceBtn.focus();
+    }
   }
 
   // -------------------------------------------------------------------------

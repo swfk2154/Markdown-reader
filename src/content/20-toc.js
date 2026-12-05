@@ -48,11 +48,14 @@
       li.className = "mdv-toc-item mdv-toc-lv" + it.level;
       const a = document.createElement("a");
       a.href = "#" + it.id;
-      a.textContent = it.text;
+      // 文本包一层 span：链接是 flex 容器，text-overflow 只能落在内层块上才生效。
+      const label = document.createElement("span");
+      label.textContent = it.text;
+      a.appendChild(label);
       a.title = it.text;
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        it.el.scrollIntoView({ behavior: "smooth", block: "start" });
+        it.el.scrollIntoView({ behavior: MDV.scrollBehavior(), block: "start" });
         history.replaceState(null, "", "#" + it.id);
       });
       li.appendChild(a);
@@ -74,8 +77,19 @@
         if (visible[i].el.getBoundingClientRect().top + window.scrollY <= top) current = visible[i];
         else break;
       }
-      Object.keys(nodeById).forEach((id) => nodeById[id].classList.remove("mdv-toc-active"));
-      if (current && nodeById[current.id]) nodeById[current.id].classList.add("mdv-toc-active");
+      // 当前章节不只靠 class 表达：同步写 aria-current，读屏才能播报「当前位置」。
+      Object.keys(nodeById).forEach((id) => {
+        const li = nodeById[id];
+        li.classList.remove("mdv-toc-active");
+        const a = li.firstElementChild;
+        if (a) a.removeAttribute("aria-current");
+      });
+      if (current && nodeById[current.id]) {
+        const li = nodeById[current.id];
+        li.classList.add("mdv-toc-active");
+        const a = li.firstElementChild;
+        if (a) a.setAttribute("aria-current", "location");
+      }
     }, 120);
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -85,7 +99,7 @@
       items: items.map((it) => ({ id: it.id, level: it.level, text: it.text })),
       scrollTo: (id) => {
         const h = document.getElementById(id);
-        if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (h) h.scrollIntoView({ behavior: MDV.scrollBehavior(), block: "start" });
       },
       refresh: onScroll,
       destroy: () => window.removeEventListener("scroll", onScroll),

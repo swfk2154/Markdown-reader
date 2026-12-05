@@ -237,6 +237,8 @@
         btn.type = "button";
         btn.className = "mdv-copy";
         btn.setAttribute("data-mdv-copy", "");
+        // 4.1.3：按钮文字会在「复制 / 已复制 / 失败」之间变化，加 live region 让读屏播报。
+        btn.setAttribute("aria-live", "polite");
         btn.textContent = "复制";
         btn.title = "复制代码";
         pre.appendChild(btn);
@@ -258,6 +260,13 @@
     root.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
       cb.removeAttribute("disabled");
       cb.classList.add("mdv-checkbox");
+      // 4.1.2：渲染出的复选框没有关联 <label>，用任务文本补可访问名称。
+      if (!cb.getAttribute("aria-label")) {
+        const li = cb.closest("li");
+        const raw = (li ? li.textContent : cb.parentElement && cb.parentElement.textContent) || "";
+        const text = raw.replace(/\s+/g, " ").trim();
+        cb.setAttribute("aria-label", text || "任务项");
+      }
     });
   }
 
@@ -390,7 +399,7 @@
         e.preventDefault();
         const id = (anchor.getAttribute("href") || "").slice(1);
         const h = document.getElementById(id);
-        if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (h) h.scrollIntoView({ behavior: MDV.scrollBehavior(), block: "start" });
       }
     });
   }

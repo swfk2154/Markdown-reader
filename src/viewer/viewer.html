@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-mdv-palette="moss">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,13 +7,16 @@
   <link rel="stylesheet" href="../../lib/github-markdown.css">
   <link rel="stylesheet" href="../../lib/github-markdown-theme-override.css">
   <link rel="stylesheet" href="../../lib/hljs-themes.css">
+  <link rel="stylesheet" href="../shared/tokens.css">
   <link rel="stylesheet" href="../content/style.css">
   <link rel="stylesheet" href="viewer.css">
+  <script src="../shared/boot-theme.js"></script>
 </head>
 <body>
   <div id="mdv-root">
+    <a class="mdv-skip" href="#mdv-content">跳到正文</a>
     <header id="mdv-toolbar" aria-label="阅读工具栏">
-      <span class="mdv-brand" aria-label="MDV"><span data-icon="book"></span><span>MDV</span></span>
+      <span class="mdv-brand"><span data-icon="book"></span><span>MDV</span></span>
       <button type="button" class="mdv-btn mdv-btn-icon" data-act="side" aria-label="切换大纲" aria-pressed="true" title="切换大纲"><span data-icon="menu"></span></button>
       <span class="mdv-toolbar-divider" aria-hidden="true"></span>
       <span id="mdv-title">阅读器</span>
@@ -21,18 +24,18 @@
       <div class="mdv-toolbar-actions">
         <button type="button" class="mdv-btn mdv-btn-icon" data-act="search" aria-label="文内搜索" title="文内搜索"><span data-icon="search"></span></button>
         <button type="button" class="mdv-btn mdv-btn-icon" data-act="raw" aria-label="查看原文" aria-pressed="false" title="查看原文"><span data-icon="file"></span></button>
-        <button type="button" class="mdv-btn mdv-btn-icon" data-act="theme" aria-label="切换主题" title="切换主题"><span data-icon="theme"></span></button>
+        <button type="button" class="mdv-btn mdv-btn-icon" data-act="theme" aria-label="切换主题" aria-pressed="false" title="切换主题"><span data-icon="theme"></span></button>
         <button type="button" class="mdv-btn mdv-btn-icon" data-act="reload" aria-label="重新读取文件" title="重新读取文件"><span data-icon="refresh"></span></button>
       </div>
       <span id="mdv-reading-progress" aria-hidden="true"></span>
     </header>
 
     <aside id="mdv-side" aria-label="文档导航">
-      <section class="mdv-side-box mdv-side-grow"><h3>目录大纲</h3><nav id="mdv-toc"></nav></section>
+      <section class="mdv-side-box mdv-side-grow"><h2>目录大纲</h2><nav id="mdv-toc"></nav></section>
     </aside>
 
     <div id="mdv-main-wrap">
-      <main id="mdv-content" class="markdown-body"></main>
+      <main id="mdv-content" class="markdown-body" tabindex="-1"></main>
       <pre id="mdv-raw" hidden></pre>
     </div>
 

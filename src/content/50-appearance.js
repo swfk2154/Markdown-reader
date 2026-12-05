@@ -41,6 +41,8 @@
     html.setAttribute("data-mdv-theme", theme);
     html.setAttribute("data-mdv-code-theme", resolveTheme(s.codeTheme === "auto" ? s.theme : s.codeTheme));
     html.setAttribute("data-mdv-palette", s.palette || "moss");
+    // 3.1.1：content script 接管的是 Chrome 原生纯文本页，<html> 上没有 lang。
+    html.setAttribute("lang", s.language === "en" ? "en" : "zh-CN");
 
     html.style.setProperty("--mdv-content-width", s.enableCustomWidth && s.contentWidth > 0 ? s.contentWidth + "px" : "100%");
     html.style.setProperty("--mdv-side-width", s.sideWidth + "px");
@@ -72,6 +74,8 @@
     if (content && content.querySelector(".mdv-mermaid")) {
       MDV.enhanceAfterInsert(content, s);
     }
+    // 写同步镜像，供 src/shared/boot-theme.js 下次首帧直接读（chrome.storage 只有异步 API）。
+    if (MDV.mirrorBoot) MDV.mirrorBoot(s);
     return theme;
   }
 

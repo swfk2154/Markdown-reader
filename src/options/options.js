@@ -15,7 +15,17 @@
   function status(text, ok) {
     const el = $("op-status");
     el.textContent = text;
-    el.style.color = ok === false ? "#cf222e" : "";
+    // 失败态用语义色令牌，不写裸色值
+    el.style.color = ok === false ? "var(--op-danger)" : "";
+  }
+
+  // 「启用自定义 CSS」开关与它控制的 textarea 的 disabled 联动。
+  // 弹窗（popup.html）里没有 #op-custom-css（fillForm 会给它生成 op-field-customCSS），
+  // 所以这里必须判空——options.js 被两个页面共用。
+  function syncCustomCSSDisabled() {
+    const toggle = document.querySelector('[data-key="enableCustomCSS"]');
+    const area = $("op-custom-css");
+    if (toggle && area) area.disabled = !toggle.checked;
   }
 
   function applyTheme(s) {
@@ -23,6 +33,11 @@
       (s.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     document.documentElement.setAttribute("data-mdv-palette", s.palette || "moss");
+    // 同步写 localStorage 首帧镜像：<head> 里的 boot-theme.js 下次打开页面时就能
+    // 同步读回，避免深色主题用户在弹窗 / 设置页首帧看到浅色闪白。
+    // popup 复用本文件，boot-theme.js 在 head 里先执行，MDV.mirrorBoot 已存在；
+    // 判空是为了兼容没引入 boot-theme.js 的页面。
+    if (MDV.mirrorBoot) MDV.mirrorBoot(s);
     if (MDV.setUiLang) MDV.setUiLang(s.language);
   }
 
@@ -70,6 +85,8 @@
       const em = document.querySelector('[data-val="' + r.getAttribute("data-key") + '"]');
       r.addEventListener("input", () => { if (em) em.textContent = r.value; });
     });
+    // 导入配置 / 恢复默认后，textarea 的 disabled 必须跟着开关走
+    syncCustomCSSDisabled();
   }
 
   async function bindFields() {
@@ -88,6 +105,8 @@
       };
       const evt = el.tagName === "TEXTAREA" || el.type === "range" ? "input" : "change";
       el.addEventListener(evt, MDV.debounce(handler, el.tagName === "TEXTAREA" ? 400 : 80));
+      // O9：开关归位后，textarea 的可用状态由它实时决定
+      if (key === "enableCustomCSS") el.addEventListener("change", syncCustomCSSDisabled);
     });
   }
 

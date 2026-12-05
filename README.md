@@ -51,7 +51,7 @@ Everything is vendored and runs offline. The extension never uploads a single by
 
 ### Option 1 — download the release (recommended)
 
-1. Grab `markdown-reader-1.0.0.zip` from the [latest release](https://github.com/swfk2154/Markdown-reader/releases/latest)
+1. Grab `markdown-reader-1.1.0.zip` from the [latest release](https://github.com/swfk2154/Markdown-reader/releases/latest)
    and unzip it. You should end up with a folder that contains `manifest.json` directly inside.
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder.

@@ -1,86 +1,102 @@
 /* src/popup/popup.css — 工具栏弹出设置面板（令牌与表单控件复用 options.css） */
 html, body { width: 680px; height: 540px; overflow: hidden; }
-body { padding: 0; font-size: 13px; background: var(--op-card); }
-.pp { display: flex; width: 100%; height: 100dvh; }
+body { padding: 0; font-size: var(--mdv-fs-sm); background: var(--op-card); }
+/* height 必须用 100% 而不是 100dvh：body 有确定的 540px，百分比高度解析确定；
+ * 100dvh 跟的是视口，视口高度 ≠ 540 时 .pp-foot 会被 overflow:hidden 整条裁掉。 */
+.pp { display: flex; width: 100%; height: 100%; }
 
 /* 左侧图标导航 */
-.pp-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 76px; flex: 0 0 76px; padding: 18px 0; background: var(--op-bg); border-right: 1px solid var(--op-border); }
-.pp-rail-btn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; color: var(--op-muted); background: transparent; border: 0; border-radius: 12px; cursor: pointer; transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
-.pp-rail-btn .mdv-icon { width: 22px; height: 22px; }
+.pp-rail { display: flex; flex-direction: column; align-items: center; gap: var(--mdv-space-5); width: 76px; flex: 0 0 76px; padding: var(--mdv-space-7) 0; background: var(--op-bg); border-right: 1px solid var(--op-border); }
+.pp-rail-btn { display: grid; place-items: center; width: var(--mdv-touch); height: var(--mdv-touch); padding: 0; color: var(--op-muted); background: transparent; border: 0; border-radius: var(--mdv-r-lg); cursor: pointer; transition: color var(--mdv-dur-fast) var(--mdv-ease-std), background-color var(--mdv-dur-fast) var(--mdv-ease-std), box-shadow var(--mdv-dur-fast) var(--mdv-ease-std); }
+.pp-rail-btn .mdv-icon { width: var(--mdv-icon-xl); height: var(--mdv-icon-xl); }
 .pp-rail-btn:hover { color: var(--op-fg); background: var(--op-subtle); }
 .pp-rail-btn.is-active { color: var(--op-accent); background: var(--op-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--op-accent) 35%, transparent); }
 
 /* 右侧内容 */
 .pp-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.pp-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 26px 12px; }
-.pp-head h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.pp-link { padding: 4px 0; color: var(--op-muted); font-size: 12px; background: transparent; border: 0; cursor: pointer; }
-.pp-link:hover { color: var(--op-accent); }
-.pp-scroll { flex: 1; min-height: 0; padding: 0 26px 20px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--op-border-strong) transparent; }
+.pp-head { display: flex; align-items: center; justify-content: space-between; padding: var(--mdv-space-7) var(--mdv-space-8) var(--mdv-space-5); }
+.pp-head h1 { margin: 0; font-size: var(--mdv-fs-xl); font-weight: var(--mdv-fw-bold); letter-spacing: var(--mdv-ls-tight); }
+/* 「完整设置页」必须看起来像入口而不是标签：图标 + 下划线 + hover 底色 */
+.pp-link { display: inline-flex; align-items: center; gap: var(--mdv-space-2); min-height: var(--mdv-ctl-sm); padding: 0 var(--mdv-space-4); font-size: var(--mdv-fs-xs); color: var(--op-accent); background: transparent; border: 0; border-radius: var(--mdv-r-md); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--op-accent) 40%, transparent); cursor: pointer; }
+.pp-link:hover { background: var(--op-accent-soft); text-decoration-color: var(--op-accent); }
+.pp-link .mdv-icon { width: var(--mdv-icon-md); height: var(--mdv-icon-md); }
+.pp-scroll { flex: 1; min-height: 0; padding: 0 var(--mdv-space-8) var(--mdv-space-7); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--op-border-strong) transparent; }
 .pp-panel[hidden] { display: none; }
 
 /* 行式表单 */
-.pp-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 56px; border-bottom: 1px solid var(--op-border); }
-.pp-col { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 0; }
-.pp-label { display: flex; flex-direction: column; gap: 7px; color: var(--op-fg); font-size: 12.5px; font-weight: 600; }
-.pp-label > span:first-child { display: block; min-height: 20px; font-weight: 600; }
-.pp-label output { margin-left: 4px; color: var(--op-accent); font-variant-numeric: tabular-nums; }
-.pp-label small { margin-left: 5px; color: var(--op-muted); font-size: 10.5px; font-weight: 400; }
-.pp-row > .pp-label { flex: 0 0 auto; font-weight: 600; }
+.pp-row { display: flex; align-items: center; justify-content: space-between; gap: var(--mdv-space-7); min-height: var(--mdv-row-lg); border-bottom: 1px solid var(--op-border); }
+.pp-col { flex-direction: column; align-items: stretch; gap: var(--mdv-space-4); padding: var(--mdv-space-5) 0; }
+.pp-label { display: flex; flex-direction: column; gap: var(--mdv-space-3); color: var(--op-fg); font-size: var(--mdv-fs-sm); font-weight: var(--mdv-fw-semibold); }
+.pp-label > span:first-child { display: block; min-height: var(--mdv-space-7); font-weight: var(--mdv-fw-semibold); }
+.pp-label output { margin-left: var(--mdv-space-2); color: var(--op-accent); font-variant-numeric: tabular-nums; }
+.pp-label small { margin-left: var(--mdv-space-3); color: var(--op-muted); font-size: var(--mdv-fs-xs); font-weight: var(--mdv-fw-normal); }
+.pp-row > .pp-label { flex: 0 0 auto; font-weight: var(--mdv-fw-semibold); }
 .pp-label select, .pp-label input[type="number"], .pp-label input[type="range"] { width: 100%; }
-.pp-label select, .pp-label input[type="number"], .pp-label textarea { min-height: 36px; padding: 6px 10px; color: var(--op-fg); font: inherit; font-size: 12.5px; background: var(--op-subtle); border: 1px solid var(--op-border); border-radius: 8px; outline: 0; transition: border-color 150ms ease, background-color 150ms ease; }
+/* 表单控件边界必须用 --op-border-control（--op-border 实算仅 1.30:1，违反 WCAG 1.4.11）。
+ * 这里不重置焦点轮廓 —— 那会以 0,2,1 压掉全局 :focus-visible 的 0,1,1，键盘聚焦零反馈。 */
+.pp-label select, .pp-label input[type="number"], .pp-label textarea { min-height: var(--mdv-ctl-md); padding: var(--mdv-space-3) var(--mdv-space-4); color: var(--op-fg); font: inherit; font-size: var(--mdv-fs-sm); background: var(--op-subtle); border: 1px solid var(--op-border-control); border-radius: var(--mdv-r-md); transition: border-color var(--mdv-dur-fast) var(--mdv-ease-std), background-color var(--mdv-dur-fast) var(--mdv-ease-std); }
 .pp-label select { cursor: pointer; }
 .pp-label select:hover, .pp-label input[type="number"]:hover { border-color: var(--op-border-strong); }
 .pp-label select:focus, .pp-label input:focus, .pp-label textarea:focus { background: var(--op-card); border-color: var(--op-accent); }
-.pp-label input[type="range"] { height: 22px; margin: 0; accent-color: var(--op-accent); cursor: pointer; }
-.pp-label textarea { resize: vertical; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; }
-.pp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-top: 14px; }
-.pp-gap { margin-top: 14px; }
+.pp-label input[type="range"] { height: var(--mdv-space-8); margin: 0; accent-color: var(--op-accent); cursor: pointer; }
+.pp-label textarea { resize: vertical; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: var(--mdv-fs-xs); line-height: var(--mdv-lh-prose); }
+.pp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mdv-space-5) var(--mdv-space-7); margin-top: var(--mdv-space-5); }
+.pp-gap { margin-top: var(--mdv-space-5); }
 
-/* 分段选择（主题 / 代码块主题） */
-.pp-seg { display: inline-flex; gap: 3px; padding: 3px; background: var(--op-subtle); border: 1px solid var(--op-border); border-radius: 10px; }
-.pp-seg label { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 13px; color: var(--op-muted); font-size: 12px; border-radius: 7px; cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
+/* 分段选择（主题 / 代码块主题）
+ * 嵌套规则：外框半径 = 内项半径 + 内边距 → 12 = 8 + 4 ✓ */
+.pp-seg { display: inline-flex; gap: var(--mdv-space-1); padding: var(--mdv-space-2); background: var(--op-subtle); border: 1px solid var(--op-border-control); border-radius: var(--mdv-r-lg); }
+.pp-seg label { display: inline-flex; align-items: center; gap: var(--mdv-space-3); min-height: var(--mdv-ctl-sm); padding: 0 var(--mdv-space-5); color: var(--op-muted); font-size: var(--mdv-fs-xs); border-radius: var(--mdv-r-md); cursor: pointer; transition: color var(--mdv-dur-fast) var(--mdv-ease-std), background-color var(--mdv-dur-fast) var(--mdv-ease-std); }
 .pp-seg label:hover { color: var(--op-fg); }
-.pp-seg label:has(input:checked) { color: var(--op-fg); font-weight: 600; background: var(--op-card); box-shadow: 0 1px 3px rgba(32, 43, 35, .1); }
+/* 选中态投影必须用 --mdv-shadow-sm：暗色下 --op-card 上的深绿 10% 投影不可见，
+ * 选中项只剩 1.07:1 背景色差，几乎看不出选中哪项。 */
+.pp-seg label:has(input:checked) { color: var(--op-fg); font-weight: var(--mdv-fw-semibold); background: var(--op-card); box-shadow: var(--mdv-shadow-sm); }
 .pp-seg input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.pp-seg input:focus-visible + span { outline: 2px solid var(--op-accent); outline-offset: 2px; border-radius: 4px; }
-.pp-seg .mdv-icon { width: 15px; height: 15px; }
+/* 焦点环必须挂在 label 上：6 个选项里只有「自动」有 <span data-icon> 兄弟，
+ * 原来的 input:focus-visible + span 对其余 5 个完全无效。 */
+.pp-seg label:has(input:focus-visible) { outline: var(--mdv-focus-w) solid var(--op-accent); outline-offset: var(--mdv-focus-offset); }
+.pp-seg .mdv-icon { width: var(--mdv-icon-md); height: var(--mdv-icon-md); }
 
 /* 开关 */
-.pp-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin-top: 14px; }
-.pp-checks label, .pp-checks-list label { display: flex; align-items: center; gap: 11px; min-height: 46px; color: var(--op-fg); font-size: 12.5px; cursor: pointer; }
+.pp-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--mdv-space-8); margin-top: var(--mdv-space-5); }
+.pp-checks label, .pp-checks-list label { display: flex; align-items: center; gap: var(--mdv-space-5); min-height: var(--mdv-row); color: var(--op-fg); font-size: var(--mdv-fs-sm); cursor: pointer; }
 .pp-checks label:hover { color: var(--op-accent); }
-.pp-checks input[type="checkbox"] { position: relative; width: 32px; height: 18px; flex: 0 0 auto; margin: 0; appearance: none; background: var(--op-border-strong); border: 0; border-radius: 20px; cursor: pointer; transition: background-color 180ms ease; }
-.pp-checks input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--op-card); border-radius: 50%; box-shadow: 0 1px 2px rgba(32, 43, 35, .2); transition: transform 180ms cubic-bezier(.16, 1, .3, 1); }
+/* 关闭态底色必须是 --op-border-control：--op-border-strong 实算只有 1.57:1 */
+.pp-checks input[type="checkbox"] { position: relative; width: var(--mdv-switch-w); height: var(--mdv-switch-h); flex: 0 0 auto; margin: 0; appearance: none; background: var(--op-border-control); border: 0; border-radius: var(--mdv-r-pill); cursor: pointer; transition: background-color var(--mdv-dur-base) var(--mdv-ease-std); }
+.pp-checks input[type="checkbox"]::after { content: ""; position: absolute; top: calc((var(--mdv-switch-h) - var(--mdv-switch-knob)) / 2); left: calc((var(--mdv-switch-h) - var(--mdv-switch-knob)) / 2); width: var(--mdv-switch-knob); height: var(--mdv-switch-knob); background: var(--op-card); border-radius: 50%; box-shadow: var(--mdv-shadow-xs); transition: transform var(--mdv-dur-base) var(--mdv-ease-std); }
 .pp-checks input[type="checkbox"]:checked { background: var(--op-accent); }
-.pp-checks input[type="checkbox"]:checked::after { transform: translateX(14px); }
+.pp-checks input[type="checkbox"]:checked::after { transform: translateX(var(--mdv-switch-travel)); }
 .pp-checks-list { grid-template-columns: 1fr; }
 .pp-checks-list label { border-bottom: 1px solid var(--op-border); }
-.pp-gap.pp-checks { display: flex; }
 
 /* 插件列表（复用 options.js 生成的结构） */
 #op-plugins { margin: 0; }
-.op-plugin-group { margin-top: 16px; }
+.op-plugin-group { margin-top: var(--mdv-space-6); }
 .op-plugin-group:first-child { margin-top: 0; }
 .op-plugin-list { grid-template-columns: 1fr; }
-.op-plugin-list label { min-height: 42px; padding: 8px 4px; }
+.op-plugin-list label { min-height: var(--mdv-row); padding: var(--mdv-space-4) var(--mdv-space-2); }
+/* 单列重置：options.css 的 :nth-last-child(2):nth-child(odd) 规则是为 2 列设计的，
+ * 在 1 列下会误删第 n−1 项的行分隔底边。 */
+.op-plugin-list > label:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--op-border); }
+.op-plugin-list > label:last-child { border-bottom: 0; }
 
 /* 信息页 */
-.pp-info-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
-.pp-brand-mark { display: grid; place-items: center; width: 40px; height: 40px; color: var(--op-accent); background: var(--op-accent-soft); border-radius: 11px; }
-.pp-brand-mark .mdv-icon { width: 22px; height: 22px; }
+.pp-info-head { display: flex; align-items: center; gap: var(--mdv-space-5); margin: var(--mdv-space-2) 0 var(--mdv-space-6); }
+.pp-brand-mark { display: grid; place-items: center; width: var(--mdv-ctl-lg); height: var(--mdv-ctl-lg); color: var(--op-accent); background: var(--op-accent-soft); border-radius: var(--mdv-r-lg); }
+.pp-brand-mark .mdv-icon { width: var(--mdv-icon-xl); height: var(--mdv-icon-xl); }
 .pp-info-head div { display: flex; flex-direction: column; }
-.pp-info-head strong { font-size: 13.5px; }
-.pp-info-head small { color: var(--op-muted); font-size: 11px; }
-.pp-text { margin: 0 0 14px; color: var(--op-muted); font-size: 12px; line-height: 1.7; }
-.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.pp-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.pp-info-head strong { font-size: var(--mdv-fs-sm); }
+.pp-info-head small { color: var(--op-muted); font-size: var(--mdv-fs-micro); }
+.pp-text { margin: 0 0 var(--mdv-space-6); color: var(--op-muted); font-size: var(--mdv-fs-xs); line-height: var(--mdv-lh-prose); }
+.pp-actions { display: flex; flex-wrap: wrap; gap: var(--mdv-space-4); margin-bottom: var(--mdv-space-6); }
+.pp-keys { display: flex; align-items: center; flex-wrap: wrap; gap: var(--mdv-space-2); }
 
 /* 底栏 */
-.pp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 26px 12px; background: var(--op-bg); border-top: 1px solid var(--op-border); }
-.pp-side-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; color: var(--op-fg); font-size: 12px; background: var(--op-card); border: 1px solid var(--op-border); border-radius: 8px; cursor: pointer; }
+.pp-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--mdv-space-5); padding: var(--mdv-space-4) var(--mdv-space-8) var(--mdv-space-5); background: var(--op-bg); border-top: 1px solid var(--op-border); }
+.pp-side-btn { display: inline-flex; align-items: center; gap: var(--mdv-space-4); min-height: var(--mdv-ctl-sm); padding: 0 var(--mdv-space-5); color: var(--op-fg); font-size: var(--mdv-fs-xs); background: var(--op-card); border: 1px solid var(--op-border-control); border-radius: var(--mdv-r-md); cursor: pointer; }
 .pp-side-btn:hover { color: var(--op-accent); border-color: var(--op-border-strong); }
-.pp-side-btn .mdv-icon { width: 15px; height: 15px; }
+.pp-side-btn .mdv-icon { width: var(--mdv-icon-md); height: var(--mdv-icon-md); }
 
-button:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 2px; }
+/* button:focus-visible 已由 options.css 的统一 :is(...) 规则覆盖（同时覆盖 a / input /
+ * select / textarea / summary / [tabindex]），这里不再重复声明。 */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }

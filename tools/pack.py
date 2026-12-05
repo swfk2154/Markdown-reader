@@ -6,8 +6,8 @@ tools/pack.py — 把零构建 MV3 插件打成可直接加载的干净包（仅
 运行:  python tools/pack.py
 产物:
   dist/MDV/                  纯净加载目录（可直接「加载已解压的扩展程序」）
-  dist/MDV-1.0.0.zip         分发包（解压后顶层目录为 MDV/）
-  dist/MDV-1.0.0.zip.sha256  包校验值
+  dist/markdown-reader-<version>.zip         分发包（解压后顶层目录为 MDV/）
+  dist/markdown-reader-<version>.zip.sha256  包校验值
   dist/打包清单.txt           包内文件明细
 
 打包前会做完整校验：manifest 引用 / HTML 相对引用 / 全部 JS 语法 /
@@ -29,8 +29,11 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 PKG = DIST / "MDV"
-ZIP = DIST / "MDV-1.0.0.zip"
 TOP = "MDV"
+# 版本号唯一来源：manifest.json（与 Chrome 读取的一致），不在脚本里硬编码
+VER = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["version"]
+# 资产名与 README 安装说明、GitHub Release 上传名保持一致
+ZIP = DIST / ("markdown-reader-%s.zip" % VER)
 
 errors = []
 checks = []
@@ -209,7 +212,7 @@ sha = hashlib.sha256(ZIP.read_bytes()).hexdigest()
 raw_size = sum((PKG / f).stat().st_size for f in files)
 zip_size = ZIP.stat().st_size
 lines = [
-    "MDV 1.0.0 打包清单",
+    "MDV %s 打包清单" % VER,
     "生成时间: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     "源文件数: %d" % len(files),
     "原始大小: %d bytes (%.2f MB)" % (raw_size, raw_size / 1048576),

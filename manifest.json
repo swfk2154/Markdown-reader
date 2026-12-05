@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "本地 Markdown 阅读器",
   "short_name": "MDV",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "纯本地 Markdown 渲染查看：目录大纲、文件夹树、文内搜索、自动刷新、排版与 Markdown 插件配置。无后端、无账号、无遥测。",
   "minimum_chrome_version": "114",
   "icons": {
@@ -68,9 +68,11 @@
         "lib/github-markdown.css",
         "lib/github-markdown-theme-override.css",
         "lib/hljs-themes.css",
+        "src/shared/tokens.css",
         "src/content/style.css"
       ],
       "js": [
+        "src/shared/boot-theme.js",
         "lib/marked.min.js",
         "lib/purify.min.js",
         "lib/highlight.min.js",

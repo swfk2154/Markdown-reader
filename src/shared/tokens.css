@@ -1,0 +1,445 @@
+/*
+ * src/shared/tokens.css — 全项目唯一设计令牌来源
+ *
+ * 【为什么有这个文件】
+ *  改动前 options.css / sidepanel.css / content-style.css 各自维护一套前缀
+ *  （--op-* / --sp-* / --mdv-*），10 组主题色重复三遍，并且已经实际漂移：
+ *  --op-bg #f4f5f0 ≠ --mdv-bg #fbfbf8；暗色下 options 的 card/subtle 与
+ *  reader 的 elevated/subtle 语义相反（浅色输入框下沉、暗色上浮）。
+ *  现在颜色全部集中在这里，各面 CSS 只保留一个与主题无关的别名块
+ *  （--op-*: var(--mdv-*)），结构上不可能再漂移。
+ *
+ * 【为什么不用 @import】
+ *  content script 的 CSS 由 manifest 数组逐个注入，@import 的相对路径解析在
+ *  content-script 上下文与扩展页上下文不一致；viewer.html 又用 <link> 直接
+ *  加载 style.css。显式引入是唯一在两种上下文都成立的机制：
+ *   - content script：manifest.json → content_scripts[0].css 数组（本文件在 style.css 之前）
+ *   - 扩展页：各 HTML <head> 里 <link rel="stylesheet" href="../shared/tokens.css">
+ *
+ * 【别名为什么能跟随主题】
+ *  --op-bg: var(--mdv-bg-sunken) 声明在 :root 上，而 :root 与
+ *  html[data-theme="dark"] / html[data-mdv-palette="ink"] 命中的是同一个元素
+ *  （<html>），var() 在声明它的元素上用该元素的计算值替换 → 自动跟随主题。
+ *
+ * 【改动本文件的纪律】
+ *  1. 颜色只在这里改。src/ 下其它 CSS 不得再出现裸 #rrggbb 或
+ *     html[data-mdv-palette] 选择器。
+ *  2. 标量令牌阶梯必须单调：间距 12 级、字号 8 级、圆角 5 级 + pill、
+ *     控件高度 6 级、图标 4 级 + 1 个文档化例外。
+ *  3. 新增颜色必须实算对比度：文字 ≥4.5:1，控件边界与非文字 ≥3:1（WCAG 1.4.11）。
+ */
+
+/* ==========================================================================
+   1. 表面阶梯（4 级：sunken < bg < subtle < elevated 的明度关系只在 moss 成立）
+   moss light 相对亮度：sunken 0.8417 < subtle 0.8999 < bg 0.9628 < elevated 0.9981
+   moss dark 相对亮度：sunken 0.0057 < subtle 0.0081 < bg 0.0129 < elevated 0.0173
+
+   【注意】ink / rose / amber / graphite 四套的浅色里 sunken 的相对亮度高于 subtle
+   （例：ink sunken 0.7919 > subtle 0.7598），即设置页页面底比输入框略浅，与 moss 相反。
+   这是各套配色沿用既有色值的结果，实测渲染正常（输入框靠 1px --mdv-border-control
+   成形，不依赖底色差）。若要四套统一方向，需逐套重调 sunken，风险高于收益。
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --mdv-bg-sunken: #ecede7;   /* 设置页页面底（比卡片深） */
+  --mdv-bg: #fbfbf8;          /* 阅读页 / 侧栏基础面 */
+  --mdv-bg-subtle: #f3f4ef;   /* 下沉面：侧栏、输入框、代码块、引用块 */
+  --mdv-bg-elevated: #fffffc; /* 上浮面：卡片、浮层、选中段 */
+
+  /* 2. 文字（3 级） */
+  --mdv-fg: #262a27;          /* on bg 14.04:1 */
+  --mdv-fg-muted: #687068;    /* on bg 4.93 / on subtle 4.63 / on elevated 5.10 */
+  --mdv-fg-on-accent: #fbfdf9;/* on accent 5.94:1 */
+
+  /* 3. 边框（3 级）
+     --mdv-border / --mdv-border-strong 是装饰性结构线，不受 WCAG 1.4.11 约束；
+     --mdv-border-control 专用于表单控件边界，三级表面上全部 ≥3:1。 */
+  --mdv-border: #dfe3da;
+  --mdv-border-strong: #c9d0c5;
+  --mdv-border-control: #868d85; /* on bg 3.29 / subtle 3.08 / elevated 3.40 */
+
+  /* 4. 强调色（moss 基准） */
+  --mdv-accent: #426b52;        /* on bg 5.86 / on subtle 5.50 / on elevated 6.06 */
+  --mdv-accent-hover: #345540;
+  --mdv-accent-soft: #e7eee7;   /* 「已选中 / 已按下」语义专用，勿用于非交互元素 */
+
+  /* 5. 语义色 */
+  --mdv-danger: #a4443d;        /* on bg 5.83 / on subtle 5.47 */
+  --mdv-danger-soft: #f7e6e4;
+  /* 搜索命中：语义色，故意不跟随配色 */
+  --mdv-hit-bg: #f6e7a7;
+  --mdv-hit-fg: #302a17;        /* 11.51:1 */
+  --mdv-hit-active-bg: #a86025;
+  --mdv-hit-active-fg: #fffaf0; /* 4.62:1 */
+  /* GitHub 风格 alert：tip / caution 跟随配色，其余固定 */
+  --mdv-alert-note: #39718a;
+  --mdv-alert-tip: var(--mdv-accent);
+  --mdv-alert-important: #7c5b88;
+  --mdv-alert-warning: #a5742c;
+  --mdv-alert-caution: var(--mdv-danger);
+  --mdv-ins-bg: #dff0e2;
+  --mdv-ins-border: var(--mdv-accent);
+  /* toast：刻意保持反色浮层，不跟随配色 */
+  --mdv-toast-bg: #28332b;
+  --mdv-toast-border: #5a6b60;
+  --mdv-toast-fg: #f7faf5;      /* 12.48:1 */
+
+  /* 6. 阴影（3 级） */
+  --mdv-shadow-xs: 0 1px 2px rgba(32, 43, 35, .06);
+  --mdv-shadow-sm: 0 1px 2px rgba(32, 43, 35, .06), 0 2px 6px rgba(32, 43, 35, .05);
+  --mdv-shadow-lg: 0 16px 44px rgba(32, 43, 35, .14), 0 2px 8px rgba(32, 43, 35, .06);
+
+  /* 7. 间距（12 级，4px 栅格 + 2/6 半步） */
+  --mdv-space-1: 2px;
+  --mdv-space-2: 4px;
+  --mdv-space-3: 6px;
+  --mdv-space-4: 8px;
+  --mdv-space-5: 12px;
+  --mdv-space-6: 16px;
+  --mdv-space-7: 20px;
+  --mdv-space-8: 24px;
+  --mdv-space-9: 32px;
+  --mdv-space-10: 40px;
+  --mdv-space-11: 48px;
+  --mdv-space-12: 64px;
+
+  /* 8. 字号（8 级，全整数，下限 11px —— 现状有 8px / 9px / 10.5px / 12.5px） */
+  --mdv-fs-micro: 11px;
+  --mdv-fs-xs: 12px;
+  --mdv-fs-sm: 13px;
+  --mdv-fs-md: 15px;
+  --mdv-fs-lg: 17px;
+  --mdv-fs-xl: 20px;
+  --mdv-fs-2xl: 24px;
+  --mdv-fs-3xl: 28px;
+
+  /* 9. 行高（4 级） */
+  --mdv-lh-tight: 1.25;   /* 标题 */
+  --mdv-lh-ui: 1.45;      /* 单行 UI */
+  --mdv-lh-prose: 1.65;   /* UI 说明段 */
+  --mdv-lh-reading: 1.8;  /* 正文 */
+
+  /* 10. 字重（4 级，全标准值 —— 现状含 550 / 650 / 750 三个系统字体没有的值） */
+  --mdv-fw-normal: 400;
+  --mdv-fw-medium: 500;
+  --mdv-fw-semibold: 600;
+  --mdv-fw-bold: 700;
+
+  /* 11. 字距（3 级） */
+  --mdv-ls-tight: -.02em; /* 仅 ≥17px 标题 */
+  --mdv-ls-normal: 0;
+  --mdv-ls-wide: .12em;   /* 全大写微标签 / eyebrow */
+
+  /* 12. 圆角（5 级 + pill）
+     嵌套规则：段控件外框半径 = 内项半径 + 内边距。
+     .pp-seg / .sp-tabs 统一 padding:4px + 外框 12px + 内项 8px（12 = 8 + 4）。 */
+  --mdv-r-xs: 4px;   /* kbd、行内 code、mark、焦点环 */
+  --mdv-r-sm: 6px;   /* 列表项、.mdv-copy、书签删除按钮 */
+  --mdv-r-md: 8px;   /* 表单控件、按钮、提示条右侧（0 8px 8px 0） */
+  --mdv-r-lg: 12px;  /* 面板 / 容器（pre、mermaid、searchbar、dirview-item） */
+  --mdv-r-xl: 16px;  /* .op-card、#mdv-permission */
+  --mdv-r-pill: 999px; /* 开关、主题色 chip、圆点 */
+
+  /* 13. 控件高度（6 级 —— 现状有 16 个散值） */
+  --mdv-ctl-sm: 32px;  /* 紧凑：图标按钮、段控件内项、删除按钮、树/大纲行 */
+  --mdv-ctl-md: 36px;  /* 默认：按钮、select、input、textarea、搜索框 */
+  --mdv-ctl-lg: 40px;  /* 设置页表单控件、主题色 chip */
+  --mdv-row: 48px;     /* 列表行（开关行、插件行） */
+  --mdv-row-lg: 56px;  /* 弹窗行 .pp-row */
+  --mdv-touch: 44px;   /* @media (pointer: coarse) 最小触控目标 */
+
+  /* 14. 图标（4 级 + 1 个文档化例外 —— 现状有 9 个值且三面基准不一致） */
+  --mdv-icon-sm: 14px; /* 辅助 / 内联 */
+  --mdv-icon-md: 16px; /* 紧凑控件内 */
+  --mdv-icon-lg: 18px; /* .mdv-icon 全局基准，三面统一 */
+  --mdv-icon-xl: 20px; /* 品牌 / 导航 */
+  --mdv-icon-empty: 28px; /* 例外：空状态插图，唯一非阶梯值 */
+
+  /* 15. 焦点环（统一，替换 5 处各写一遍的 focus 规则） */
+  --mdv-focus-w: 2px;
+  --mdv-focus-offset: 2px;
+
+  /* 15b. 开关尺寸（跨面统一；现状 options/popup 各写一遍 32×18）
+     轨道 32×18 + 滑块 12×12 + 3px 内边距 → 开启态滑块位移 14px */
+  --mdv-switch-w: 32px;
+  --mdv-switch-h: 18px;
+  --mdv-switch-knob: 12px;
+  --mdv-switch-travel: 14px;
+
+  /* 15c. 主题色色点（不随当前主题变化）
+     色点要在「未选中」状态下就显示 5 套配色各自的 accent，而 --mdv-accent
+     在任一时刻只等于当前那一套，CSS 无法静态拿到另外 4 套，故单独定义。
+     与各调色板块的 --mdv-accent 浅色值保持一致，改动时两处同步。 */
+  --mdv-swatch-moss: #426b52;
+  --mdv-swatch-ink: #34567c;
+  --mdv-swatch-rose: #8a4650;
+  --mdv-swatch-amber: #8a5716;
+  --mdv-swatch-graphite: #49504b;
+
+  /* 15d. 行式表单的标签列宽（options 行式布局用） */
+  --mdv-label-col: 168px;
+
+  /* 16. 动效 */
+  --mdv-ease-out: cubic-bezier(.16, 1, .3, 1); /* 位移 / 缩放 */
+  --mdv-ease-std: cubic-bezier(.4, 0, .2, 1);  /* 颜色 / 透明度 */
+  --mdv-dur-fast: 120ms;  /* 颜色 / 背景 / 边框微变 */
+  --mdv-dur-base: 180ms;  /* 控件状态 */
+  --mdv-dur-slow: 240ms;  /* 布局 / 面板进出 */
+
+  /* 17. 布局默认值（50-appearance.js 会用 html.style.setProperty 内联覆盖） */
+  --mdv-toolbar-h: 58px;
+  --mdv-content-width: 900px;
+  --mdv-side-width: 280px;
+  --mdv-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mdv-text-size: 16px;
+
+  /* 18. 代码块调色板（GitHub light / dark 两套）
+     【为什么在这里重复一份色值】
+      lib/hljs-themes.css 的规则全是裸属性选择器 `[data-theme="light|dark"] .hljs-*`，
+      特异度 (0,2,0)。当「代码块主题 ≠ 页面主题」时，<html> 与 <pre> 会同时命中两条
+      同特异度规则，由源码顺序裁决 —— 而该文件里 dark 块（19-35 行）在 light 块（2-18 行）
+      之后，dark 恒赢，「页面深色 + 代码浅色」方向实测失效（见 Phase 1 实测报告）。
+      因此必须用更高特异度的显式声明按 html[data-mdv-code-theme] 覆盖。
+     【同步纪律】
+      以下 34 个色值与 lib/hljs-themes.css 逐值一致。升级 / 重新生成 vendored 文件时
+      必须逐值核对本块；任何一侧改动都要同步另一侧。 */
+  --mdv-code-light-fg: #24292e;       /* = hljs-themes.css:4  .hljs color */
+  --mdv-code-light-bg: #ffffff;       /* = hljs-themes.css:4  .hljs background */
+  --mdv-code-light-border: #d0d7de;   /* = github-markdown-theme-override.css:47 --color-border-default */
+  --mdv-code-light-keyword: #d73a49;  /* = hljs-themes.css:5  doctag/keyword/meta .hljs-keyword/template-tag/template-variable/type/variable.language_ */
+  --mdv-code-light-title: #6f42c1;    /* = hljs-themes.css:6  title/title.class_/title.class_.inherited__/title.function_ */
+  --mdv-code-light-attr: #005cc5;     /* = hljs-themes.css:7  attr/attribute/literal/meta/number/operator/selector-attr/selector-class/selector-id/variable */
+  --mdv-code-light-string: #032f62;   /* = hljs-themes.css:8  meta .hljs-string/regexp/string */
+  --mdv-code-light-builtin: #e36209;  /* = hljs-themes.css:9  built_in/symbol */
+  --mdv-code-light-comment: #6a737d;  /* = hljs-themes.css:10 code/comment/formula */
+  --mdv-code-light-name: #22863a;     /* = hljs-themes.css:11 name/quote/selector-pseudo/selector-tag */
+  --mdv-code-light-subst: #24292e;    /* = hljs-themes.css:12 subst */
+  --mdv-code-light-section: #005cc5;  /* = hljs-themes.css:13 section（另需 font-weight:700） */
+  --mdv-code-light-bullet: #735c0f;   /* = hljs-themes.css:14 bullet */
+  --mdv-code-light-addition-fg: #22863a;  /* = hljs-themes.css:17 addition color */
+  --mdv-code-light-addition-bg: #f0fff4;  /* = hljs-themes.css:17 addition background-color */
+  --mdv-code-light-deletion-fg: #b31d28;  /* = hljs-themes.css:18 deletion color */
+  --mdv-code-light-deletion-bg: #ffeef0;  /* = hljs-themes.css:18 deletion background-color */
+  --mdv-code-dark-fg: #c9d1d9;        /* = hljs-themes.css:21 .hljs color */
+  --mdv-code-dark-bg: #0d1117;        /* = hljs-themes.css:21 .hljs background */
+  --mdv-code-dark-border: #30363d;    /* = github-markdown-theme-override.css:99 --color-border-default */
+  --mdv-code-dark-keyword: #ff7b72;   /* = hljs-themes.css:22 */
+  --mdv-code-dark-title: #d2a8ff;     /* = hljs-themes.css:23 */
+  --mdv-code-dark-attr: #79c0ff;      /* = hljs-themes.css:24 */
+  --mdv-code-dark-string: #a5d6ff;    /* = hljs-themes.css:25 */
+  --mdv-code-dark-builtin: #ffa657;   /* = hljs-themes.css:26 */
+  --mdv-code-dark-comment: #8b949e;   /* = hljs-themes.css:27 */
+  --mdv-code-dark-name: #7ee787;      /* = hljs-themes.css:28 */
+  --mdv-code-dark-subst: #c9d1d9;     /* = hljs-themes.css:29 */
+  --mdv-code-dark-section: #1f6feb;   /* = hljs-themes.css:30 */
+  --mdv-code-dark-bullet: #f2cc60;    /* = hljs-themes.css:31 */
+  --mdv-code-dark-addition-fg: #aff5b4;   /* = hljs-themes.css:34 addition color */
+  --mdv-code-dark-addition-bg: #033a16;   /* = hljs-themes.css:34 addition background-color */
+  --mdv-code-dark-deletion-fg: #ffdcd7;   /* = hljs-themes.css:35 deletion color */
+  --mdv-code-dark-deletion-bg: #67060c;   /* = hljs-themes.css:35 deletion background-color */
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --mdv-bg-sunken: #0f120e;
+  --mdv-bg: #141713;
+  --mdv-bg-subtle: #1b1f1a;
+  --mdv-bg-elevated: #20251f;
+  --mdv-fg: #dce2da;          /* on bg 13.72:1 */
+  --mdv-fg-muted: #9ca69b;    /* on bg 7.18 / on subtle 6.63 / on elevated 6.20 */
+  --mdv-fg-on-accent: #152018;/* on accent 7.85:1 */
+  --mdv-border: #30382f;
+  --mdv-border-strong: #465045;
+  --mdv-border-control: #6a7469; /* on bg 3.71 / subtle 3.43 / elevated 3.21 */
+  --mdv-accent: #91bba0;      /* on bg 8.45:1 */
+  --mdv-accent-hover: #afd0b9;
+  --mdv-accent-soft: #26372b;
+  --mdv-danger: #df8e85;      /* on bg 7.18 / on elevated 6.64 */
+  --mdv-danger-soft: #3a2422;
+  --mdv-hit-bg: #695726;
+  --mdv-hit-fg: #f3ead1;      /* 5.85:1 */
+  --mdv-hit-active-bg: #a86025;
+  --mdv-hit-active-fg: #fffaf0;
+  --mdv-alert-note: #6fa8bf;
+  --mdv-alert-important: #b08fbd;
+  --mdv-alert-warning: #d9a85a;
+  --mdv-ins-bg: #28462e;
+  --mdv-shadow-xs: 0 1px 2px rgba(0, 0, 0, .30);
+  --mdv-shadow-sm: 0 1px 2px rgba(0, 0, 0, .34), 0 2px 6px rgba(0, 0, 0, .22);
+  --mdv-shadow-lg: 0 16px 44px rgba(0, 0, 0, .46), 0 2px 8px rgba(0, 0, 0, .28);
+}
+
+/* ==========================================================================
+   主题色方案：每套覆盖整套界面令牌（表面 / 文字 / 边框 / 强调色 / 语义色）
+   --mdv-border-control 按调色板派生，保证三级表面上都 ≥3:1
+   （moss 的 #868d85 在 ink/rose/amber/graphite 下只有 2.52–2.63:1）
+   ========================================================================== */
+html[data-mdv-palette="ink"] {
+  --mdv-bg-sunken: #dfe7f1;
+  --mdv-bg: #e9eff7;
+  --mdv-bg-subtle: #d9e3f0;
+  --mdv-bg-elevated: #f6f9fd;
+  --mdv-fg: #1f2833;
+  --mdv-fg-muted: #586676;    /* 原 #5a6878 在 subtle 上仅 4.39:1，改为 4.53:1 */
+  --mdv-border: #c3d0e0;
+  --mdv-border-strong: #a9bacd;
+  --mdv-border-control: #76818f; /* 3.42 / 3.05 / 3.75 */
+  --mdv-accent: #34567c;
+  --mdv-accent-hover: #27415f;
+  --mdv-accent-soft: #d6e2ef;
+  --mdv-fg-on-accent: #f8fafc;
+  --mdv-danger: #a4443d;
+  --mdv-danger-soft: #f7e6e4;
+  --mdv-ins-bg: #dbe7f3;
+}
+html[data-theme="dark"][data-mdv-palette="ink"] {
+  --mdv-bg-sunken: #0d1015;
+  --mdv-bg: #12161c;
+  --mdv-bg-subtle: #181d25;
+  --mdv-bg-elevated: #1e242d;
+  --mdv-fg: #dce2ea;
+  --mdv-fg-muted: #9aa6b4;
+  --mdv-border: #2c3541;
+  --mdv-border-strong: #42505f;
+  --mdv-border-control: #66727e; /* 3.69 / 3.44 / 3.18 */
+  --mdv-accent: #93b6d6;
+  --mdv-accent-hover: #b4cde4;
+  --mdv-accent-soft: #223548;
+  --mdv-fg-on-accent: #0f1822;
+  --mdv-danger: #df8e85;
+  --mdv-danger-soft: #35211f;
+  --mdv-ins-bg: #1f3244;
+}
+
+/* rose 绛红（酒红复古优雅） */
+html[data-mdv-palette="rose"] {
+  --mdv-bg-sunken: #f1dfe2;
+  --mdv-bg: #f8eaec;
+  --mdv-bg-subtle: #efd8dc;
+  --mdv-bg-elevated: #fdf6f7;
+  --mdv-fg: #2c2326;
+  --mdv-fg-muted: #6f5a5f;
+  --mdv-border: #dcc0c5;
+  --mdv-border-strong: #c9a6ac;
+  --mdv-border-control: #8f767a; /* 3.57 / 3.08 / 3.91 */
+  --mdv-accent: #8a4650;
+  --mdv-accent-hover: #6f363f;
+  --mdv-accent-soft: #ead4d7;
+  --mdv-fg-on-accent: #fdf8f8;
+  --mdv-danger: #a4443d;
+  --mdv-danger-soft: #f7e6e4;
+  --mdv-ins-bg: #f1dde0;
+}
+html[data-theme="dark"][data-mdv-palette="rose"] {
+  --mdv-bg-sunken: #120d0f;
+  --mdv-bg: #171214;
+  --mdv-bg-subtle: #1f181a;
+  --mdv-bg-elevated: #261d20;
+  --mdv-fg: #eadde0;
+  --mdv-fg-muted: #a89699;
+  --mdv-border: #352a2d;
+  --mdv-border-strong: #4e3e42;
+  --mdv-border-control: #74686b; /* 3.47 / 3.27 / 3.08 */
+  --mdv-accent: #d59aa2;
+  --mdv-accent-hover: #e6b8bd;
+  --mdv-accent-soft: #3c262b;
+  --mdv-fg-on-accent: #221316;
+  --mdv-danger: #df8e85;
+  --mdv-danger-soft: #3a2422;
+  --mdv-ins-bg: #3a2629;
+}
+
+/* amber 琥珀（暖赭，经典耐看） */
+html[data-mdv-palette="amber"] {
+  --mdv-bg-sunken: #f2e6cf;
+  --mdv-bg: #f9f0df;
+  --mdv-bg-subtle: #efe0c6;
+  --mdv-bg-elevated: #fdf8ee;
+  --mdv-fg: #2b261e;
+  --mdv-fg-muted: #6c5f4b;
+  --mdv-border: #ddcca9;
+  --mdv-border-strong: #cbb489;
+  --mdv-border-control: #8e7c61; /* 3.56 / 3.10 / 3.81 */
+  --mdv-accent: #8a5716;          /* 原 #8f5d1c 在 subtle 上仅 4.31:1，改为 4.6:1 */
+  --mdv-accent-hover: #73480f;
+  --mdv-accent-soft: #efdfbf;
+  --mdv-fg-on-accent: #fffbf3;
+  --mdv-danger: #a4443d;
+  --mdv-danger-soft: #f7e6e4;
+  --mdv-ins-bg: #f0e2c4;
+}
+html[data-theme="dark"][data-mdv-palette="amber"] {
+  --mdv-bg-sunken: #110e0b;
+  --mdv-bg: #161310;
+  --mdv-bg-subtle: #1e1a15;
+  --mdv-bg-elevated: #26211a;
+  --mdv-fg: #e8e1d6;
+  --mdv-fg-muted: #a89c8b;
+  --mdv-border: #352e25;
+  --mdv-border-strong: #4e4436;
+  --mdv-border-control: #746d61; /* 3.62 / 3.38 / 3.12 */
+  --mdv-accent: #d9ab62;
+  --mdv-accent-hover: #e9c88f;
+  --mdv-accent-soft: #3b2e1b;
+  --mdv-fg-on-accent: #211806;
+  --mdv-danger: #df8e85;
+  --mdv-danger-soft: #3a2422;
+  --mdv-ins-bg: #3a2f1c;
+}
+
+/* graphite 墨灰（单色极简） */
+html[data-mdv-palette="graphite"] {
+  --mdv-bg-sunken: #e6e6e6;
+  --mdv-bg: #f0f0f0;
+  --mdv-bg-subtle: #e2e2e2;
+  --mdv-bg-elevated: #fafafa;
+  --mdv-fg: #1f1f1f;
+  --mdv-fg-muted: #5c5c5c;
+  --mdv-border: #d2d2d2;
+  --mdv-border-strong: #b8b8b8;
+  --mdv-border-control: #7f7f7f; /* 3.51 / 3.09 / 3.84 */
+  --mdv-accent: #49504b;
+  --mdv-accent-hover: #2f3531;
+  --mdv-accent-soft: #dfe1e0;
+  --mdv-fg-on-accent: #f8f9f7;
+  --mdv-danger: #a4443d;
+  --mdv-danger-soft: #f7e6e4;
+  --mdv-ins-bg: #e0e4e0;
+}
+html[data-theme="dark"][data-mdv-palette="graphite"] {
+  --mdv-bg-sunken: #0e0e0e;
+  --mdv-bg: #131313;
+  --mdv-bg-subtle: #191919;
+  --mdv-bg-elevated: #202020;
+  --mdv-fg: #e0e0e0;
+  --mdv-fg-muted: #9c9c9c;
+  --mdv-border: #2c2c2c;
+  --mdv-border-strong: #454545;
+  --mdv-border-control: #6e6e6e; /* 3.64 / 3.45 / 3.20 */
+  --mdv-accent: #b9c1bb;
+  --mdv-accent-hover: #d8ddd8;
+  --mdv-accent-soft: #2b312d;
+  --mdv-fg-on-accent: #141714;
+  --mdv-danger: #df8e85;
+  --mdv-danger-soft: #3a2422;
+  --mdv-ins-bg: #262b27;
+}
+
+/* ==========================================================================
+   全局：焦点环 + disabled 兜底
+   必须配合删除 options.css / popup.css / content-style.css / sidepanel.css 里
+   的 outline: 0（那些选择器特异度更高，会把这里的环压掉）。
+   ========================================================================== */
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--mdv-focus-w) solid var(--mdv-accent);
+  outline-offset: var(--mdv-focus-offset);
+}
+
+:is(button, input, select, textarea, a, [role="button"]):disabled,
+:is(button, input, select, textarea, a, [role="button"])[aria-disabled="true"] {
+  opacity: .45;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+  transition: none;
+}

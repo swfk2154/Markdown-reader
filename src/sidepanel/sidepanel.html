@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-mdv-palette="moss">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>阅读侧栏</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
   <link rel="stylesheet" href="sidepanel.css">
+  <script src="../shared/boot-theme.js"></script>
 </head>
 <body>
   <header class="sp-head">
@@ -33,8 +35,8 @@
     </section>
 
     <section id="sp-tab-outline" class="sp-panel" role="tabpanel" aria-labelledby="sp-tab-button-outline" hidden>
-      <div class="sp-section-head"><span>当前文档</span><button type="button" id="sp-outline-refresh" class="sp-btn sp-btn-icon" aria-label="刷新大纲" title="刷新大纲"><span data-icon="refresh"></span></button></div>
-      <div id="sp-outline" class="sp-outline"></div>
+      <div class="sp-section-head"><h2>当前文档</h2><button type="button" id="sp-outline-refresh" class="sp-btn sp-btn-icon" aria-label="刷新大纲" title="刷新大纲"><span data-icon="refresh"></span></button></div>
+      <div id="sp-outline" class="sp-outline" tabindex="0"></div>
     </section>
 
     <section id="sp-tab-search" class="sp-panel" role="tabpanel" aria-labelledby="sp-tab-button-search" hidden>

@@ -46,6 +46,8 @@
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     document.documentElement.setAttribute("data-mdv-palette", s.palette || "moss");
     if (MDV.setUiLang) MDV.setUiLang(s.language);
+    // 写同步镜像，供 boot-theme.js 下次首帧直接读（chrome.storage 只有异步 API）。
+    if (MDV.mirrorBoot) MDV.mirrorBoot(s);
   }
 
   // -------------------------------------------------------------------------
@@ -103,6 +105,8 @@
   async function renderTree(bookmark) {
     const box = $("sp-tree");
     activeBookmark = bookmark;
+    // 书签列表的 is-active / aria-current 由调用方在 renderTree() 之后自己同步：
+    // activeBookmark 只在这里赋值，renderBookmarks() 读它，所以必须排在其后。
     if (!bookmark || !bookmark.handle) {
       box.innerHTML = '<div class="sp-empty">' + MDV.icon("folder") + '<strong>从本地文件夹开始</strong><p>选择一个文档目录，即可在这里浏览其中的 Markdown 和 txt 文件。</p></div>';
       return;
@@ -126,12 +130,14 @@
       if (dir !== "/") html += '<div class="sp-tree-dir">' + MDV.icon("folder") + '<span>' + MDV.escapeHtml(dir) + '</span></div>';
       byDir[dir].forEach((f) => {
         const payload = encodeURIComponent(JSON.stringify({ b: bookmark.id, p: f.path }));
-        html += '<a class="sp-tree-file" data-payload="' + payload + '" title="' + MDV.escapeHtml(f.path.join("/")) + '">' + MDV.icon("file") + '<span>' + MDV.escapeHtml(f.name) + '</span></a>';
+        // 没有 href 的 <a> 不构成交互内容：不在 tab 顺序、不可聚焦 → 键盘用户完全无法访问文件树。
+        html += '<a class="sp-tree-file" href="#' + payload + '" data-payload="' + payload + '" title="' + MDV.escapeHtml(f.path.join("/")) + '">' + MDV.icon("file") + '<span>' + MDV.escapeHtml(f.name) + '</span></a>';
       });
     });
     box.innerHTML = html;
     box.querySelectorAll(".sp-tree-file").forEach((a) => {
-      a.addEventListener("click", () => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
         chrome.tabs.create({ url: chrome.runtime.getURL("src/viewer/viewer.html") + "#" + a.getAttribute("data-payload") });
       });
     });
@@ -146,13 +152,15 @@
       return;
     }
     box.innerHTML = list
-      .map(
-        (b) =>
-          '<div class="sp-bookmark" data-id="' + MDV.escapeHtml(b.id) + '">' +
-          '<span class="sp-bookmark-name" role="button" tabindex="0" data-open="' + MDV.escapeHtml(b.id) + '">' + MDV.icon("folder") + '<span>' + MDV.escapeHtml(b.name || "文件夹") + '</span></span>' +
+      .map((b) => {
+        const isActive = !!(activeBookmark && activeBookmark.id === b.id);
+        return (
+          '<div class="sp-bookmark' + (isActive ? " is-active" : "") + '" data-id="' + MDV.escapeHtml(b.id) + '">' +
+          '<span class="sp-bookmark-name" role="button" tabindex="0" data-open="' + MDV.escapeHtml(b.id) + '"' + (isActive ? ' aria-current="true"' : "") + '>' + MDV.icon("folder") + '<span>' + MDV.escapeHtml(b.name || "文件夹") + '</span></span>' +
           '<button type="button" class="sp-bookmark-del" data-del="' + MDV.escapeHtml(b.id) + '" aria-label="移除书签" title="移除书签">' + MDV.icon("trash") + '</button>' +
           "</div>"
-      )
+        );
+      })
       .join("");
     box.querySelectorAll("[data-open]").forEach((el) => {
       el.addEventListener("click", async () => {
@@ -165,6 +173,8 @@
           return status("重新授权失败：" + e.message);
         }
         await renderTree(b);
+        // 排在 renderTree() 之后：is-active 读的是它刚赋值的 activeBookmark。
+        await renderBookmarks();
       });
       el.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -188,8 +198,9 @@
       const id = "bm-" + Date.now().toString(36);
       const rec = { name: handle.name, handle: handle, ts: Date.now() };
       await IDB.putBookmark(id, rec);
-      await renderBookmarks();
+      // 先 renderTree() 赋值 activeBookmark，再 renderBookmarks() 标 is-active。
       await renderTree(Object.assign({ id: id }, rec));
+      await renderBookmarks();
     } catch (e) {
       if (e && e.name === "AbortError") return;
       status("选择文件夹失败：" + (e && e.message ? e.message : e));
@@ -218,10 +229,16 @@
       return;
     }
     box.innerHTML = res.items
-      .map((it) => '<a class="lv' + it.level + '" data-id="' + MDV.escapeHtml(it.id) + '" title="' + MDV.escapeHtml(it.text) + '">' + MDV.escapeHtml(it.text) + "</a>")
+      .map((it) => '<a class="lv' + it.level + '" href="#' + MDV.escapeHtml(it.id) + '" data-id="' + MDV.escapeHtml(it.id) + '" title="' + MDV.escapeHtml(it.text) + '"><span>' + MDV.escapeHtml(it.text) + "</span></a>")
       .join("");
     box.querySelectorAll("a[data-id]").forEach((a) => {
-      a.addEventListener("click", () => sendToActive({ type: MDV.MSG.SCROLL_TO, id: a.getAttribute("data-id") }));
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        // 侧栏大纲是静态渲染、无 scroll-spy，只在点击后标记当前标题。
+        box.querySelectorAll("a[data-id]").forEach((o) => o.removeAttribute("aria-current"));
+        a.setAttribute("aria-current", "location");
+        sendToActive({ type: MDV.MSG.SCROLL_TO, id: a.getAttribute("data-id") });
+      });
     });
     status("大纲 " + res.items.length + " 项 · " + (res.title || ""));
   }

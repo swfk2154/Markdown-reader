@@ -49,7 +49,7 @@ GitHub 风格的阅读视图：目录大纲、文件夹树、文内搜索、自�
 ### 方式一：下载发行包（推荐）
 
 1. 到 [最新发行版](https://github.com/swfk2154/Markdown-reader/releases/latest) 下载
-   `markdown-reader-1.0.0.zip` 并解压，解压后目录里应当直接能看到 `manifest.json`。
+   `markdown-reader-1.1.0.zip` 并解压，解压后目录里应当直接能看到 `manifest.json`。
 2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），右上角开启**开发者模式**。
 3. 点**加载已解压的扩展程序**，选择解压出来的目录。
 4. 进入扩展的**详细信息**，打开**允许访问文件网址 / 允许访问文件 URL**。

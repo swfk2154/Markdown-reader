@@ -71,6 +71,7 @@
     const box = document.createElement("div");
     box.id = "mdv-permission";
     box.innerHTML =
+      '<p class="mdv-permission-eyebrow">MDV</p>' +
       "<h1>需要重新授权文件夹</h1>" +
       "<p>浏览器重启后会收回文件夹读取权限。点击下方按钮重新授权即可继续阅读，文件始终留在本机。</p>" +
       '<button type="button" class="mdv-btn mdv-btn-primary" id="mdv-grant">重新授权</button>';
@@ -84,6 +85,20 @@
         toast("授权失败：" + e.message);
       }
     });
+    // 2.4.3：整块重建 DOM 后焦点会丢失，落到唯一的主操作按钮上。
+    $("mdv-grant").focus();
+  }
+
+  /** boot() 早退的两条路径同样重建 body，焦点同样会丢。 */
+  function showErrorScreen(title, text) {
+    document.body.innerHTML =
+      '<div id="mdv-permission"><p class="mdv-permission-eyebrow">MDV</p><h1>' +
+      title + "</h1><p>" + text + "</p></div>";
+    const h1 = document.querySelector("#mdv-permission h1");
+    if (h1) {
+      h1.setAttribute("tabindex", "-1");
+      h1.focus();
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -140,8 +155,10 @@
   function syncToolbarState() {
     const side = document.querySelector('[data-act="side"]');
     const raw = document.querySelector('[data-act="raw"]');
+    const theme = document.querySelector('[data-act="theme"]');
     if (side) side.setAttribute("aria-pressed", String(!document.body.classList.contains("mdv-side-collapsed")));
     if (raw) raw.setAttribute("aria-pressed", String(rawMode));
+    if (theme) theme.setAttribute("aria-pressed", String(document.documentElement.getAttribute("data-theme") === "dark"));
   }
 
   function setupReadingProgress() {
@@ -178,6 +195,9 @@
     $("mdv-searchbar").hidden = true;
     $("mdv-search-count").textContent = "";
     MDV.clearSearch($("mdv-content"));
+    // 2.4.3：关闭后焦点不能掉回 <body>，送回触发它的工具栏按钮。
+    const trigger = document.querySelector('[data-act="search"]');
+    if (trigger) trigger.focus();
   }
   function doSearch(q) {
     const n = MDV.searchIn($("mdv-content"), q);
@@ -221,7 +241,7 @@
     MDV.setUiLang(settings.language);
     const data = parseHash();
     if (!data) {
-      document.body.innerHTML = '<div id="mdv-permission"><h1>没有指定文件</h1><p>请从阅读侧栏的文件夹树中点击一个 Markdown 文件。</p></div>';
+      showErrorScreen("没有指定文件", "请从阅读侧栏的文件夹树中点击一个 Markdown 文件。");
       return;
     }
     path = data.p;
@@ -229,7 +249,7 @@
     try {
       fileHandle = await resolveFileHandle(data.b, path);
     } catch (e) {
-      document.body.innerHTML = '<div id="mdv-permission"><h1>无法读取文件</h1><p>' + MDV.escapeHtml(e.message) + "</p></div>";
+      showErrorScreen("无法读取文件", MDV.escapeHtml(e.message));
       return;
     }
 
@@ -258,6 +278,7 @@
       settings = s;
       MDV.applyAppearance(s);
       MDV.setUiLang(s.language);
+      syncToolbarState();
       await render(currentText);
       setupRefresh((await fileHandle.getFile()).lastModified);
     });

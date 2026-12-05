@@ -287,6 +287,7 @@
       emptyFiles: "未发现同目录 Markdown 文件",
       fileAccessTip: "同目录读取由扩展后台完成；若仍为空，可在侧栏「选择文件夹」获得完整文件树。",
       emptyDir: "（空目录）",
+      skip: "跳到正文",
     },
     en: {
       toc: "Outline",
@@ -319,6 +320,7 @@
       emptyFiles: "No sibling Markdown files found",
       fileAccessTip: "Directory listing is read by the extension background; if still empty, pick a folder in the side panel.",
       emptyDir: "(empty folder)",
+      skip: "Skip to content",
     },
   };
 
@@ -423,6 +425,7 @@
     "浏览器重启后会收回文件夹读取权限。点击下方按钮重新授权即可继续阅读，文件始终留在本机。": "Folder access is revoked after a browser restart. Click below to re-authorize and keep reading; files stay on this device.",
     "重新授权": "Re-authorize", "权限未授予": "Permission not granted",
     "本文档没有标题": "No headings in this document", "返回渲染": "Back to rendered",
+    "跳到正文": "Skip to content",
     "已重新读取": "Reloaded", "文件已更新": "File updated",
     "没有指定文件": "No file specified",
     "请从阅读侧栏的文件夹树中点击一个 Markdown 文件。": "Pick a Markdown file from the folder tree in the side panel.",
@@ -559,6 +562,19 @@
       timer = setTimeout(() => fn.apply(self, args), ms);
     };
   }
+
+  /**
+   * 滚动行为：尊重系统「减少动态效果」。
+   * CSS 的 prefers-reduced-motion 只能关掉 CSS 侧的平滑滚动，
+   * JS 里显式传的 behavior:"smooth" 不受影响，故所有滚动点统一走这里。
+   */
+  MDV.scrollBehavior = function () {
+    try {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    } catch (e) {
+      return "smooth";
+    }
+  };
 
   function isMarkdownUrl(url) {
     const clean = String(url || "").split(/[?#]/)[0];
