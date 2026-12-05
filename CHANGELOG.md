@@ -30,9 +30,13 @@ Interface overhaul. No feature removals, no data-model change — settings and s
 - Dark-mode contrast: two text tokens darkened on light themes (ink `#5a6878`→`#586676`, amber accent `#8f5d1c`→`#8a5716`), `.mdv-hint` opacity removed — WCAG AA now 30/30 across five palettes.
 - Removed the global `html{scroll-behavior:smooth}`; smooth scrolling is now explicit in JS and respects `prefers-reduced-motion` via `MDV.scrollBehavior()`.
 
-### Known limitation
+### Fixed — code-block theme
 
-- The "code block theme" setting still writes `data-mdv-code-theme` with no CSS consumer, so it has no visible effect.
+- The **code-block theme** setting (`跟随主题 / 浅色 / 深色`) is now actually wired end to end. `src/shared/tokens.css` carries the full highlight.js palette (16 values × 2 themes) and `src/content/style.css` overrides token colours at `(1,2,1)` specificity, because the vendored `[data-theme] .hljs-*` rules are `(0,2,0)` and the dark block comes last in the file — so "dark page + light code" used to lose to the dark rules no matter what the setting said.
+- When the code theme differs from the page theme, `pre` flips its background, border and text colour too; otherwise a theme-coloured `pre` would frame GitHub-white code and the plain-text path (highlighting disabled) would render dark text on a dark block.
+- First paint: `boot-theme.js` now mirrors the resolved `codeTheme` into `localStorage` and writes `data-mdv-code-theme` synchronously, so a dark code block no longer appears one frame late on a light page (and vice versa). All four HTML entry points declare the attribute up front.
+- `tools/verify.mjs` compares the 32 palette values in `tokens.css` against `lib/hljs-themes.css` value by value, and `tools/pack.py` re-runs it — a silent drift (e.g. a vendored upgrade) now fails the build instead of quietly mis-colouring code.
+- `tools/test-codetheme.mjs` (optional, needs Chrome) loads the unpacked extension headlessly, renders a real `.md` page over HTTP and asserts computed styles for all four `page × code` combinations plus the first-paint mirror.
 
 ## [1.0.0] — 2026-11-28
 

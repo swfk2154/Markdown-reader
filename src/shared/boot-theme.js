@@ -36,6 +36,16 @@
     html.setAttribute("data-theme", dark ? "dark" : "light");
     html.setAttribute("data-mdv-palette", (d && d.palette) || "moss");
 
+    // 代码块主题必须在这里一起落定：content/style.css 里「页面主题 × 代码主题」的
+    // 翻转规则是双属性门控（html[data-theme][data-mdv-code-theme]），属性缺席时
+    // 首帧只会按页面主题上色。等 50-appearance.js 异步读回设置再翻转，就成了一帧
+    // 错色（暗页白块 / 亮页黑块）。镜像里存的是已解析值（auto 在写入时就已解析），
+    // 老镜像（v1，无该字段）退回跟随页面主题，与默认 auto 行为一致。
+    var codeResolved = d && (d.codeTheme === "light" || d.codeTheme === "dark")
+      ? d.codeTheme
+      : (dark ? "dark" : "light");
+    html.setAttribute("data-mdv-code-theme", codeResolved);
+
     if (d) {
       if (d.contentWidth) html.style.setProperty("--mdv-content-width", d.contentWidth);
       if (d.sideWidth) html.style.setProperty("--mdv-side-width", d.sideWidth);
@@ -60,8 +70,12 @@
       var isDark = s.theme === "dark" ||
         (s.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
       localStorage.setItem(KEY, JSON.stringify({
-        v: 1,
+        v: 2,
         theme: isDark ? "dark" : "light",
+        // 存解析后的值而非 "auto"：首帧没有额外上下文，只能直接上色
+        codeTheme: s.codeTheme === "light" || s.codeTheme === "dark"
+          ? s.codeTheme
+          : (isDark ? "dark" : "light"),
         palette: s.palette || "moss",
         textSize: s.textSize,
         contentWidth: s.enableCustomWidth && s.contentWidth > 0 ? s.contentWidth + "px" : "100%",

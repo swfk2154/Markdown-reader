@@ -183,6 +183,18 @@ for name, want in (("icon16.png", 16), ("icon48.png", 48), ("icon128.png", 128))
     else:
         ok("图标", "%s %dx%d" % (name, want, want))
 
+# ---------------------------------------------------------------- 语义校验（复用 verify.mjs）
+# verify.mjs 里有一条本脚本没有的检查：tokens.css 的代码块色值与 lib/hljs-themes.css
+# 逐值一致。色值漂移不会报错、只会让「代码块主题」静默上错色，所以打包前必须拦。
+if node:
+    vr = subprocess.run([node, str(ROOT / "tools" / "verify.mjs")],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if vr.returncode != 0:
+        tail = [l for l in (vr.stdout or "").strip().splitlines() if l.strip().startswith("- ")]
+        bad("verify.mjs", "未通过 " + " | ".join(tail[-3:] or ["(无输出)"]))
+    else:
+        ok("verify.mjs", "引用 / 语法 / 代码块色值一致性 全部通过")
+
 # ---------------------------------------------------------------- 报告校验
 print("=== 打包前校验 ===")
 for state, label, detail in checks:

@@ -137,8 +137,9 @@ src/
   sidepanel/                  # 原生侧栏
   viewer/                     # 从文件夹树打开文件时的阅读页
 tools/
-  verify.mjs                  # 静态自检（manifest 引用 / JS 语法 / 图标 / MV3 红线）
+  verify.mjs                  # 静态自检（manifest 引用 / JS 语法 / 图标 / MV3 红线 / 代码块色值一致性）
   pack.py                     # 校验后产出干净的发布包
+  test-codetheme.mjs         # 真渲染回归：代码块主题 4 种组合（需 Chrome）
   make_icons.py               # 重新生成图标
 docs/screenshots/
 ```
@@ -154,12 +155,17 @@ docs/screenshots/
 ### 自检
 
 ```bash
-node tools/verify.mjs     # manifest / 引用 / JS 语法 / 图标 / MV3 红线
-python tools/pack.py      # 跑同样的校验，通过后产出 dist/MDV 与 zip
+node tools/verify.mjs         # manifest / 引用 / JS 语法 / 图标 / MV3 红线 / 色值一致性
+python tools/pack.py          # 复跑 verify.mjs，通过后产出 dist/MDV 与 zip
+node tools/test-codetheme.mjs # 可选：真渲染检查，需要 Chrome
 ```
 
-`verify.mjs` 当前覆盖 68 个文件、17 个脚本。`pack.py` 只要有一项校验失败就拒绝出包，
+`verify.mjs` 当前覆盖 87 个文件、19 个脚本。`pack.py` 只要有一项校验失败就拒绝出包，
 坏包不会被误发布。
+
+代码块主题在 `src/shared/tokens.css` 里保留了 highlight.js 调色板的第二份副本（页面主题与代码主题不一致时
+必须用更高特异度覆盖）。`verify.mjs` 会逐值比对这两份副本，vendored 的 `hljs-themes.css` 升级后不会静默漂移。
+`tools/test-codetheme.mjs` 会用 headless Chrome 真实加载扩展，断言「页面浅/深 × 代码浅/深」四种组合的计算样式。
 
 ---
 

@@ -143,8 +143,9 @@ src/
   sidepanel/                  # native side panel
   viewer/                     # reader page for files opened from the folder tree
 tools/
-  verify.mjs                  # static self-check (manifest refs, JS syntax, icons, MV3 rules)
+  verify.mjs                  # static self-check (manifest refs, JS syntax, icons, MV3 rules, code-theme palette parity)
   pack.py                     # validate + build a clean distributable
+  test-codetheme.mjs         # headless Chrome regression: code-block theme in all 4 combinations
   make_icons.py               # regenerate the icons
 docs/screenshots/
 ```
@@ -162,12 +163,19 @@ Design notes:
 ### Self-check
 
 ```bash
-node tools/verify.mjs     # manifest / references / JS syntax / icons / MV3 rules
-python tools/pack.py      # runs the same checks, then builds dist/MDV + a zip
+node tools/verify.mjs         # manifest / references / JS syntax / icons / MV3 rules / palette parity
+python tools/pack.py          # re-runs verify.mjs, then builds dist/MDV + a zip
+node tools/test-codetheme.mjs # optional: real render check, needs Chrome
 ```
 
-`verify.mjs` currently validates 68 files and 17 scripts. `pack.py` refuses to produce a package if
+`verify.mjs` currently validates 87 files and 19 scripts. `pack.py` refuses to produce a package if
 any check fails, so a broken zip cannot be published by accident.
+
+The code-block theme keeps a second copy of the highlight.js palette in `src/shared/tokens.css`
+(higher specificity is required when the code theme differs from the page theme). `verify.mjs`
+compares the two copies value by value, so a vendored `hljs-themes.css` upgrade cannot drift
+silently. `tools/test-codetheme.mjs` loads the unpacked extension in headless Chrome and asserts the
+computed styles for `page light/dark × code light/dark`.
 
 ---
 

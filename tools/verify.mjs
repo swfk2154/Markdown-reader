@@ -149,6 +149,87 @@ listJs("src/content").forEach((rel) => {
   checkedFiles++;
 });
 
+// ---------------------------------------------------------------- 代码块主题色值一致性
+// src/shared/tokens.css 第 18 节把 lib/hljs-themes.css 的 34 个色值抄了一份，
+// 因为「代码主题 ≠ 页面主题」时必须用更高特异度覆盖（见 style.css 第 187 行注释）。
+// 抄一份的风险是 vendored 文件一升级、两边静默漂移，设置看起来还在、颜色却是错的。
+// 这里把两份文件逐组对比：任一侧单独改动都会在打包前失败。
+/** 3 位 / 6 位十六进制归一化（#fff ↔ #ffffff），大小写无关。 */
+function norm(hex) {
+  const h = String(hex).trim().toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(h)) return "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+  return h;
+}
+
+function parseHljs(css) {
+  const out = { light: [], dark: [] };
+  const re = /\[data-theme="(light|dark)"\]([^{]+)\{([^}]*)\}/g;
+  let m;
+  while ((m = re.exec(css))) {
+    const theme = m[1];
+    // 选择器去掉属性前缀后按逗号拆分，保留 `.hljs-meta .hljs-keyword` 这样的后代组合
+    const selectors = m[2].split(",").map((s) => {
+      const i = s.indexOf("]");
+      return (i >= 0 ? s.slice(i + 1) : s).trim();
+    });
+    const decl = m[3];
+    const color = (decl.match(/(?:^|;)\s*color:\s*(#[0-9a-fA-F]{3,8})/) || [])[1] || null;
+    const bg = (decl.match(/background(?:-color)?:\s*(#[0-9a-fA-F]{3,8})/) || [])[1] || null;
+    out[theme].push({ selectors, color, bg });
+  }
+  return out;
+}
+
+const CODE_TOKEN_MAP = [
+  ["fg", ".hljs", "color"],
+  ["bg", ".hljs", "bg"],
+  ["keyword", ".hljs-keyword", "color"],
+  ["title", ".hljs-title", "color"],
+  ["attr", ".hljs-attr", "color"],
+  ["string", ".hljs-string", "color"],
+  ["builtin", ".hljs-built_in", "color"],
+  ["comment", ".hljs-comment", "color"],
+  ["name", ".hljs-name", "color"],
+  ["subst", ".hljs-subst", "color"],
+  ["section", ".hljs-section", "color"],
+  ["bullet", ".hljs-bullet", "color"],
+  ["addition-fg", ".hljs-addition", "color"],
+  ["addition-bg", ".hljs-addition", "bg"],
+  ["deletion-fg", ".hljs-deletion", "color"],
+  ["deletion-bg", ".hljs-deletion", "bg"],
+];
+
+if (exists("src/shared/tokens.css") && exists("lib/hljs-themes.css")) {
+  const tokensCss = fs.readFileSync(path.join(ROOT, "src/shared/tokens.css"), "utf8");
+  const hljsCss = fs.readFileSync(path.join(ROOT, "lib/hljs-themes.css"), "utf8");
+  const hljs = parseHljs(hljsCss);
+  if (!hljs.light.length || !hljs.dark.length) {
+    errors.push("代码块主题: lib/hljs-themes.css 未解析出 light/dark 两组规则");
+  }
+  for (const theme of ["light", "dark"]) {
+    const rules = hljs[theme];
+    for (const [suffix, cls, prop] of CODE_TOKEN_MAP) {
+      const token = `--mdv-code-${theme}-${suffix}`;
+      const hit = tokensCss.match(new RegExp(token + ":\\s*(#[0-9a-fA-F]{3,8})"));
+      if (!hit) {
+        errors.push("代码块主题: tokens.css 缺少 " + token);
+        continue;
+      }
+      const rule = rules.find((r) => r.selectors.includes(cls));
+      const want = rule ? (prop === "bg" ? rule.bg : rule.color) : null;
+      if (!want) {
+        errors.push("代码块主题: hljs-themes.css 中找不到 " + theme + " " + cls + " 的 " + prop);
+        continue;
+      }
+      if (norm(hit[1]) !== norm(want)) {
+        errors.push(
+          `代码块主题色值漂移: ${token}=${hit[1]} 但 hljs-themes.css ${cls} ${prop}=${want}`
+        );
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- 报告
 console.log("检查文件数: " + checkedFiles);
 console.log("JS 文件数: " + jsFiles.length);
